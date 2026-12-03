@@ -2,6 +2,8 @@
 
 걸음·수면·수분 생활습관을 기록하면, 평소 걸음 수가 비슷한 사람끼리 묶은 **동질집단 리그**에서 점수 순위를 보여 주고, 지난주보다 가장 많이 좋아진 사람을 **긍정 이탈자(롤모델)**로 뽑아 배지를 주는 앱입니다. (모바일프로그래밍 기말과제)
 
+- **GitHub 저장소:** https://github.com/dhk6261/welleague
+
 ## 데모 사용자와 합성 데이터
 
 - **앱 사용자는 데모 사용자 '나' 1명뿐입니다.** 서버나 다중 사용자 기능은 없습니다.
@@ -31,6 +33,12 @@
 | RECEIVE_BOOT_COMPLETED | 일반 권한, 자동 허용 | 부팅 후 리그 소식 알림 | - |
 
 ## 실행 방법
+
+저장소 받기:
+
+```
+git clone https://github.com/dhk6261/welleague.git
+```
 
 1. Android Studio로 이 폴더를 엽니다(`local.properties`는 Android Studio가 자동으로 만듭니다).
 2. Gradle Sync가 끝나면 에뮬레이터를 선택하고 **Run ▶**을 누릅니다.
