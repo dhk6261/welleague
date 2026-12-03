@@ -11,7 +11,7 @@
 - 사용 금지: RecyclerView, Fragment, Room, Retrofit, Hilt, Navigation Component, Health Connect, SharedPreferences.
 - 리스트는 LinearLayout에 코드로 뷰를 동적 추가해서 구현.
 - 데이터는 companion object 안의 MutableList(메모리 저장). 리그 3개 × 10명(합성 사용자 + '나').
-- minSdk 24, targetSdk/compileSdk 35. 상위 API는 Build.VERSION.SDK_INT 분기 또는 @RequiresApi로 처리.
+- minSdk 24, targetSdk/compileSdk 37(템플릿 기본값 유지). 상위 API는 Build.VERSION.SDK_INT 분기 또는 @RequiresApi로 처리.
 - 코루틴은 lifecycleScope + Dispatchers.Default만 사용.
 - Gradle/AGP/Kotlin은 안정(stable) 버전만 사용. 베타·알파 버전 금지.
 
