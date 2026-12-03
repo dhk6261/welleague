@@ -71,7 +71,7 @@
 | 비교 | 이 앱에서의 사용 | 차이와 선택 이유 |
 |---|---|---|
 | gravity vs layout_gravity | Intro의 로고 묶음: `layout_gravity=center` + `gravity=center_horizontal` | `layout_gravity`는 **부모 안에서 나 자신의 위치**(FrameLayout 안 가운데), `gravity`는 **내 안의 자식·글자 정렬**(로고·제목을 가로 가운데로 정렬). 묶음 자체 위치와 그 안의 정렬이 따로 필요해서 둘 다 씀 |
-| INVISIBLE vs GONE | 메모 입력칸, 롤모델 표시 → GONE | INVISIBLE은 안 보여도 자리를 차지하고, GONE은 자리까지 없앰. 메모 칸이 INVISIBLE이면 저장 버튼 위에 빈 공간이 남고, 롤모델 줄이 INVISIBLE이면 모든 항목 높이가 커짐 → GONE. (INVISIBLE은 자리를 유지해야 레이아웃이 흔들리지 않는 곳에 쓸 예정) |
+| INVISIBLE vs GONE | 메모 입력칸, 롤모델 표시 → GONE | INVISIBLE은 안 보여도 자리를 차지하고, GONE은 자리까지 없앰. 메모 칸이 INVISIBLE이면 저장 버튼 위에 빈 공간이 남고, 롤모델 줄이 INVISIBLE이면 모든 항목 높이가 커짐 → GONE. 반대로 Main의 순위 묶음은 계산 중 **INVISIBLE**로 숨김(3단계). 자리를 유지해야 계산 전후로 카드 높이가 바뀌지 않기 때문 |
 | RadioGroup vs CheckBox | 물 섭취량 → RadioGroup, 메모 남기기 → CheckBox | RadioGroup은 **여러 보기 중 정확히 하나**(물은 한 값만 가져야 함), CheckBox는 **각각 독립적인 켜기/끄기**(메모 작성 여부). 물을 정밀하게 세기 어려운 자가입력 특성상 2·4·6·8잔 구간 선택이 숫자 입력보다 빠르고, 만점 기준(8잔)과도 맞음 |
 
 

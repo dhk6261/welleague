@@ -32,16 +32,66 @@
 
 ## 실행 방법
 
-1. Android Studio로 이 폴더를 엽니다.
-2. Gradle Sync 후 에뮬레이터를 선택하고 **Run**을 누릅니다.
-3. 외부 서버, 네트워크, API 키가 필요 없습니다.
+1. Android Studio로 이 폴더를 엽니다(`local.properties`는 Android Studio가 자동으로 만듭니다).
+2. Gradle Sync가 끝나면 에뮬레이터를 선택하고 **Run ▶**을 누릅니다.
+3. Intro → Main으로 들어가면 알림 권한 요청이 뜹니다. 허용·거부 모두 정상 동작합니다.
+4. 기능별 확인 순서는 [docs/demo-guide.md](docs/demo-guide.md)를 따라가면 됩니다.
 
-명령줄 빌드(JDK 필요. Android Studio 내장 JBR을 `JAVA_HOME`으로 지정해도 됩니다):
+- **앱 실행에는** 외부 서버·네트워크·API 키·외부 앱이 필요 없습니다. 모든 데이터와 리소스가 앱 안에 있습니다.
+- **처음 Gradle Sync할 때는** Gradle 배포본과 라이브러리를 내려받기 위해 인터넷 연결이 필요합니다(일반적인 Android 프로젝트와 같음).
+
+### 명령줄 빌드
+
+JDK와 Android SDK 경로가 필요합니다. Android Studio 내장 JBR을 `JAVA_HOME`으로, SDK 폴더를 `ANDROID_HOME`으로 지정하면 됩니다(새로 clone한 폴더에는 `local.properties`가 없기 때문).
 
 ```
-./gradlew assembleDebug
-./gradlew testDebugUnitTest
+# Windows (Git Bash) 예시
+export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
+export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
+
+./gradlew assembleDebug        # APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest    # 단위 테스트
 ```
+
+## 화면 구성
+
+| 화면 | 레이아웃 | 주요 기능 |
+|---|---|---|
+| Intro | FrameLayout (가로 전용 레이아웃 있음) | 시작 버튼, 왼쪽 스와이프로 시작 |
+| Main | ConstraintLayout + LinearLayout weight (가로 전용) | 내 리그 순위·점수, 오늘 기록, 화면 이동, 목표 달성 데모 버튼 |
+| Record | ScrollView + EditText·RadioGroup·CheckBox | 걸음·수면·물·메모 기록, 날짜 선택(최근 14일) |
+| League | RelativeLayout 항목을 LinearLayout에 동적 추가 (가로 전용) | 리그 순위, 롤모델 표시, 리그 변경, 길게 눌러 상세 |
+| Reward | GridLayout(columnSpan) | 배지 4종 획득 현황 |
+
+## 프로젝트 구조
+
+```
+app/src/main/java/com/example/welleague/
+├── WellLeagueApp.kt        앱 시작 시 데모 데이터·알림 채널 생성
+├── model/                  DailyRecord, Participant(open) ← SyntheticUser·MeUser, LeagueTier, LeagueStanding, Badge, WeeklyAverage
+├── data/                   LeagueRepository(companion object 저장소), LeagueRanker(순위·롤모델), DemoDataGenerator(고정 시드)
+├── ui/                     BaseActivity + Intro/Main/Record/League/Reward, SwipeFrameLayout(스와이프 뷰)
+├── receiver/               BootReceiver(정적), GoalAchievedReceiver(커스텀), PowerConnectedReceiver(동적)
+└── util/                   ScoreCalculator, DateUtils, NotificationHelper, VibrationHelper
+app/src/main/res/           values(한국어)·values-en·values-night·layout·layout-land·drawable·color·xml
+docs/                       보고서·시연·질의 대비 문서, screenshots/
+```
+
+## 테스트
+
+JVM 단위 테스트 20개(`app/src/test`). 에뮬레이터 없이 `./gradlew testDebugUnitTest`로 실행됩니다.
+
+| 테스트 | 확인 내용 |
+|---|---|
+| ScoreCalculatorTest | 점수 공식 경계값(만점, 리그별 걸음 목표, 수면 감점), 기록 누락일 0점, 주간 평균 |
+| LeagueRankerTest | 순위 정렬, 동점 처리, 롤모델 선정·동점·"롤모델 없음" |
+| DemoDataGeneratorTest | 3개 리그 × 10명, '나' 1명, 14일 기록, 리그 배정 일치, 시드 결정성 |
+| LeagueRepositoryTest | 저장 시 신규/수정 판별, 배지 중복 지급 방지, 순위 배지 조건 |
+| DateUtilsTest | 날짜 ↔ epochDay 왕복 변환, 연말·연초 경계 |
+
+## 제출에서 제외되는 파일
+
+`local.properties`, `build/`, `.gradle/`, `.idea/`는 `.gitignore`로 제외됩니다. Gradle Wrapper(`gradlew`, `gradle/wrapper/`)는 포함되어 있고, `gradlew`는 macOS/Linux에서도 실행되도록 줄바꿈을 LF로 고정했습니다(`.gitattributes`).
 
 ## 테스트 환경
 
@@ -52,6 +102,8 @@
 | JDK | JetBrains Runtime 25.0.2 (Android Studio 내장) |
 | minSdk / targetSdk / compileSdk | 24 / 37 / 37 |
 | 에뮬레이터 | Medium Phone, API 36.1 (Google Play, x86_64) |
+
+> AGP 9.3은 최신 Android Studio가 필요합니다. 위 버전 또는 그 이후 버전 사용을 권장합니다.
 
 ## 문서
 

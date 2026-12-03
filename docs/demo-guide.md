@@ -1,7 +1,20 @@
 # 시연 가이드 (교수님용)
 
-> 단계가 진행되면서 기능별 확인 절차를 추가한다. 현재: 6단계(리소스 정리)까지.
-> 스크린샷은 `docs/screenshots/`에 있다.
+> Android Studio에서 Run부터 기능별 확인까지 순서대로 따라가는 가이드. 스크린샷은 `docs/screenshots/`에 있다.
+> 아무것도 입력하지 않아도 첫 실행에 데모 데이터('나' + 합성 29명, 14일치)가 자동 생성된다. 데이터는 메모리에만 있어 앱을 완전히 종료하면 처음 상태로 돌아간다.
+
+## 빠른 확인표
+
+| 수업 개념 | 확인할 곳 |
+|---|---|
+| 데이터·점수·순위·긍정 이탈자 | 1절(Logcat), 2절 리그 순위 |
+| ViewBinding, visibility, inputType, 5가지 레이아웃 | 2절 |
+| ActivityResultLauncher, putExtra/getXxxExtra, finish, 코루틴 | 3절 |
+| onTouchEvent(x/rawX), OnBackPressedCallback, Click/LongClick | 4-1, 4-2, 4-5절 |
+| Toast, AlertDialog, setSingleChoiceItems, DatePickerDialog | 3절, 4-2 ~ 4-5절 |
+| POST_NOTIFICATIONS(허용/거부), 알림 채널·PendingIntent, 진동 | 0절 4번, 5-1, 5-2절 |
+| 브로드캐스트: 커스텀 GOAL_ACHIEVED / 동적 POWER_CONNECTED / 정적 BOOT_COMPLETED | 5-1 / 5-3 / 5-4절 |
+| values-en, values-night, layout-land, selector, shape, onSaveInstanceState | 6절 |
 
 ## 0. 실행
 

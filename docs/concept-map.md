@@ -1,7 +1,7 @@
 # 개념 지도 (보고서 본문용)
 
 > 경로 기준: `app/src/main/java/com/example/welleague/` (아래 표에서는 생략)
-> 줄 번호는 마지막 갱신 단계의 커밋 기준이다. 단계가 끝날 때마다 다시 맞춘다.
+> 줄 번호는 최종 제출 커밋 기준이며, 모든 참조(약 200개)를 실제 코드 줄과 대조해 확인했다.
 
 ## 1단계 — 데이터 계층
 
@@ -9,12 +9,12 @@
 |---|---|---|---|---|
 | data class | model/DailyRecord.kt:3, model/LeagueStanding.kt:3 | 하루 기록과 순위 결과를 `data class`로 정의 | `equals`/`copy`/`toString`이 자동 생성되어 값 비교(테스트의 결정성 검사)와 로그 출력이 쉬움 | 3·4 |
 | null 안전성 `?` (기본값) | model/DailyRecord.kt:8 | `note: String? = null` | 메모는 선택 입력이라 없을 수 있음을 타입으로 표현 | 3·4 |
-| null 안전성 `?:`, `?.` | util/ScoreCalculator.kt:34, :41 / data/LeagueRanker.kt:27 | 기록 없는 날은 `?: continue`, `?.steps ?: 0`. 롤모델 없음은 `?.participant?.id` | 기록 누락일과 "롤모델 없음"을 NPE 없이 처리 | 3·4 |
+| null 안전성 `?:`, `?.` | util/ScoreCalculator.kt:35, :42 / data/LeagueRanker.kt:27 | 기록 없는 날은 `?: continue`, `?.steps ?: 0`. 롤모델 없음은 `?.participant?.id` | 기록 누락일과 "롤모델 없음"을 NPE 없이 처리 | 3·4 |
 | open class 상속 / override | model/Participant.kt:3, :9, :18, :21, :28, :33 | `Participant`(open) ← `SyntheticUser`, `MeUser`. `MeUser`가 `isMe`를 override, 공통 `toString` override | '나'와 합성 사용자는 점수 계산을 똑같이 받고 구분 표시만 달라야 함 | 3·4 |
 | companion object | data/LeagueRepository.kt:17, :21, model/Participant.kt:35, model/LeagueTier.kt:11 | 저장소 MutableList, `ME_ID` 상수, `fromAverageSteps` 팩토리 | 화면 여러 곳에서 인스턴스 없이 같은 메모리 데이터에 접근(과제 요건: companion object 안 MutableList) | 3·4 |
-| object (싱글턴) | util/ScoreCalculator.kt:7, data/LeagueRanker.kt:7, data/DemoDataGenerator.kt:11, util/DateUtils.kt:5 | 상태 없는 계산 로직을 `object`로 정의 | 상태가 없으므로 인스턴스를 만들 이유가 없고, 단위 테스트에서 바로 호출 가능 | 3·4 |
-| when (조건식) | model/LeagueTier.kt:12, util/ScoreCalculator.kt:25 | 평균 걸음 → 리그, 수면 시간 → 0~1 비율 | 구간 분기를 if-else 사슬보다 읽기 쉽게 표현 | 3·4 |
-| for / in, 범위 | util/ScoreCalculator.kt:33, data/DemoDataGenerator.kt:44, :72, data/LeagueRepository.kt:65 | 7일 범위 `a..b`, `downTo`, `LeagueTier.entries` 순회 | 주간 합산·데모 날짜 생성·리그별 로그 | 3·4 |
+| object (싱글턴) | util/ScoreCalculator.kt:8, data/LeagueRanker.kt:7, data/DemoDataGenerator.kt:11, util/DateUtils.kt:7 | 상태 없는 계산 로직을 `object`로 정의 | 상태가 없으므로 인스턴스를 만들 이유가 없고, 단위 테스트에서 바로 호출 가능 | 3·4 |
+| when (조건식) | model/LeagueTier.kt:12, util/ScoreCalculator.kt:26 | 평균 걸음 → 리그, 수면 시간 → 0~1 비율 | 구간 분기를 if-else 사슬보다 읽기 쉽게 표현 | 3·4 |
+| for / in, 범위 | util/ScoreCalculator.kt:34, data/DemoDataGenerator.kt:44, :72, data/LeagueRepository.kt:65 | 7일 범위 `a..b`, `downTo`, `LeagueTier.entries` 순회 | 주간 합산·데모 날짜 생성·리그별 로그 | 3·4 |
 | List / Map | data/DemoDataGenerator.kt:18, :29 / data/LeagueRepository.kt:40 | 리그별 걸음 구간 `Map<LeagueTier, IntRange>`, `filter`/`map`/`sortedWith` | 리그별 설정을 키로 찾고, 컬렉션 연산으로 순위 계산 | 3·4 |
 | 기본값·명명된 매개변수 | data/DemoDataGenerator.kt:30, :69 / data/LeagueRepository.kt:32~33, :42 | `seed = DEFAULT_SEED`, `allowSkip = true`, `today = ...` 를 이름 붙여 호출 | 테스트에서는 날짜·시드를 주입하고, 앱에서는 기본값 사용 | 3·4 |
 | val / var | 전 파일 | 모델 필드는 `val`, 바뀌는 건 `records`(MutableList)뿐 | 불변을 기본으로 두어 의도치 않은 변경을 막음 | 3·4 |
@@ -30,14 +30,14 @@
 | lateinit | ui/MainActivity.kt:35, ui/IntroActivity.kt:9, ui/RecordActivity.kt:28 | `private lateinit var binding` 선언 후 `onCreate`에서 inflate | 바인딩은 `onCreate` 전에는 만들 수 없지만 이후로는 절대 null이 아니므로, nullable(`?`)로 두고 매번 `!!`·`?.`를 쓰는 것보다 의도가 분명 | 3·4 |
 | by lazy | ui/LeagueActivity.kt:23, ui/RewardActivity.kt:13, :14 | `private val binding by lazy { ...inflate(layoutInflater) }`, 잠금 배지 투명도 | 처음 접근할 때 한 번만 생성되고 `val`로 고정됨. `lateinit`과 비교해 보여 주려고 두 방식을 화면별로 나눠 씀 | 3·4 |
 | ViewBinding | 모든 ui/*Activity.kt, ui/LeagueActivity.kt:72, ui/RewardActivity.kt:32 | `ActivityXxxBinding.inflate`, 항목은 `ItemStandingBinding.inflate(inflater, parent, false)` | `findViewById` 형변환·오타로 인한 런타임 오류를 컴파일 타임에 막음 | 5 |
-| visibility VISIBLE/GONE | ui/RecordActivity.kt:43, ui/LeagueActivity.kt:83, layout/activity_record.xml:147, layout/item_standing.xml:63 | 메모 체크 시 입력칸 GONE↔VISIBLE, 롤모델 표시는 해당자만 VISIBLE | 안 보일 때 자리도 차지하지 않아야 하는 요소라 INVISIBLE이 아닌 GONE | 5 |
-| inputType | layout/activity_record.xml:66, :82, :145 | 걸음 `number`, 수면 `numberDecimal`, 메모 `textMultiLine` | 입력값에 맞는 키패드를 띄워 잘못된 입력을 원천 차단 | 5 |
+| visibility VISIBLE/GONE | ui/RecordActivity.kt:43, ui/LeagueActivity.kt:83, layout/activity_record.xml:153, layout/item_standing.xml:63 | 메모 체크 시 입력칸 GONE↔VISIBLE, 롤모델 표시는 해당자만 VISIBLE | 안 보일 때 자리도 차지하지 않아야 하는 요소라 INVISIBLE이 아닌 GONE | 5 |
+| inputType | layout/activity_record.xml:72, :88, :151 | 걸음 `number`, 수면 `numberDecimal`, 메모 `textMultiLine` | 입력값에 맞는 키패드를 띄워 잘못된 입력을 원천 차단 | 5 |
 | open class 상속 / override (Activity) | ui/BaseActivity.kt:11, :12, :14, :37 / ui/MainActivity.kt:34 | 공통 부모 `BaseActivity`(edge-to-edge, 툴바, Up 처리). Intro·Main은 `showUpButton`을 false로 override | 5개 화면에 같은 코드를 반복하지 않음 | 3·4 |
 | null 안전성 `?.let ?:` | ui/MainActivity.kt:152~156, ui/BaseActivity.kt:20 | 오늘 기록이 없으면 "—", 툴바 없는 화면(Intro)은 건너뜀 | 기록 누락·선택 인자를 NPE 없이 처리 | 3·4 |
 | FrameLayout | layout/activity_intro.xml:2 | 로고 묶음 `layout_gravity=center`, 하단 버튼 묶음 `layout_gravity=bottom` | 겹쳐 놓고 위치만 지정하면 되는 단순 화면에 가장 가벼운 레이아웃 | 6 |
 | gravity / layout_gravity | layout/activity_intro.xml:14~15, :45~46 | 같은 LinearLayout에 `layout_gravity`(부모 안에서 나의 위치)와 `gravity`(내 안에서 자식 정렬)를 함께 씀 | 두 속성의 차이를 한 뷰에서 보여 줌 | 6 |
-| ConstraintLayout | layout/activity_main.xml:2, :28, :70, :82, :159, :169 | 툴바→카드→제목→타일 순으로 위에서 아래로 연결, 버튼 줄은 화면 아래에 고정 | 중첩 없이 위·아래 기준을 동시에 잡음 | 6 |
-| LinearLayout weight | layout/activity_main.xml:88, :111, :133, :178~195, layout/activity_record.xml:102~126 | 타일·버튼·라디오를 `width=0dp, weight=1`로 균등 분할 | 화면 폭과 관계없이 1:1:1 비율 유지 | 6 |
+| ConstraintLayout | layout/activity_main.xml:2, :28, :91, :103, :190, :200 | 툴바→카드→제목→타일 순으로 위에서 아래로 연결, 버튼 줄은 화면 아래에 고정 | 중첩 없이 위·아래 기준을 동시에 잡음 | 6 |
+| LinearLayout weight | layout/activity_main.xml:109, :132, :154, :209~226, layout/activity_record.xml:109~133 | 타일·버튼·라디오를 `width=0dp, weight=1`로 균등 분할 | 화면 폭과 관계없이 1:1:1 비율 유지 | 6 |
 | RelativeLayout align | layout/item_standing.xml:15~16, :25~26, :34~35, :45~46, :53~54 | 순위는 왼쪽 세로 중앙, 점수는 오른쪽 위, 상승폭은 점수 아래 오른쪽 정렬, 이름은 순위와 점수 사이 | 항목 내 요소들이 서로를 기준으로 배치되는 구조 | 6 |
 | GridLayout columnSpan | layout/activity_reward.xml:19, :23, :30, :38 / ui/RewardActivity.kt:41~47 | 2열 그리드. 헤더·요약은 `columnSpan=2`, 배지 칸은 코드에서 `spec(UNDEFINED, 1f)`로 균등 폭 추가 | 배지 카드 격자 + 전체 폭 제목 구성 | 6 |
 | 동적 리스트(LinearLayout addView) | ui/LeagueActivity.kt:47, :53, ui/RewardActivity.kt:47 | `removeAllViews` 후 순위마다 항목 뷰를 inflate해 `addView` | RecyclerView 금지 규칙. 10명 고정이라 재활용 없이도 충분 | 5·6 |
