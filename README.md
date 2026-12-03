@@ -17,11 +17,11 @@
 | 스텝업 | 5,000 ~ 9,999 | '나' + 합성 9명 |
 | 하이스텝 | 10,000 이상 | 합성 10명 |
 
-점수 공식과 롤모델 선정 규칙은 [docs/decisions.md](docs/decisions.md)를 참고하세요.
+점수 공식, 리그 경계, 순위 동점 처리, 롤모델 선정 규칙은 [docs/decisions.md](docs/decisions.md)의 2~5장을 참고하세요.
 
 ## 언어·화면 모드
 
-- 기본 언어는 한국어, 기기 언어가 영어면 영어(`values-en`)로 표시됩니다. 에뮬레이터가 영어인데 한국어로 보고 싶다면 **Settings → Apps → WellLeague → Language**(또는 System → Languages → App languages)에서 앱만 한국어로 바꿀 수 있습니다(Android 13+).
+- 기본 언어는 한국어, 기기 언어가 영어면 영어(`values-en`)로 표시됩니다. 에뮬레이터가 영어인데 한국어로 보고 싶다면 **Settings → Apps → WellLeague → Language**(또는 System → Languages → App languages)에서 앱만 한국어로 바꿀 수 있습니다(Android 13+). 설정 앱에서 바꾼 언어는 재부팅해도 유지되고, 앱을 삭제하면 초기화됩니다.
 - 다크 모드(`values-night`)와 가로 화면(`layout-land`: Intro·Main·League)을 지원합니다.
 
 ## 권한
@@ -41,7 +41,7 @@ git clone https://github.com/dhk6261/welleague.git
 ```
 
 1. Android Studio로 이 폴더를 엽니다(`local.properties`는 Android Studio가 자동으로 만듭니다).
-2. Gradle Sync가 끝나면 에뮬레이터를 선택하고 **Run ▶**을 누릅니다.
+2. Gradle Sync가 끝나면 에뮬레이터를 선택하고 **Run ▶**을 누릅니다. 앱별 언어 설정과 알림 권한 확인을 위해 **Android 13(API 33) 이상** 에뮬레이터를 권장합니다.
 3. Intro → Main으로 들어가면 알림 권한 요청이 뜹니다. 허용·거부 모두 정상 동작합니다.
 4. 기능별 확인 순서는 [docs/demo-guide.md](docs/demo-guide.md)를 따라가면 됩니다.
 
@@ -80,7 +80,7 @@ app/src/main/java/com/example/welleague/
 ├── data/                   LeagueRepository(companion object 저장소), LeagueRanker(순위·롤모델), DemoDataGenerator(고정 시드)
 ├── ui/                     BaseActivity + Intro/Main/Record/League/Reward, SwipeFrameLayout(스와이프 뷰)
 ├── receiver/               BootReceiver(정적), GoalAchievedReceiver(커스텀), PowerConnectedReceiver(동적)
-└── util/                   ScoreCalculator, DateUtils, NotificationHelper, VibrationHelper
+└── util/                   ScoreCalculator, DateUtils, NotificationHelper, VibrationHelper, AppConst(로그 태그 WL)
 app/src/main/res/           values(한국어)·values-en·values-night·layout·layout-land·drawable·color·xml
 docs/                       보고서·시연·질의 대비 문서, screenshots/
 ```
