@@ -33,16 +33,29 @@
             android:text="@string/league_desc" />
     </LinearLayout>
 
-    <ScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <LinearLayout
-            android:id="@+id/ll_standings"
+        <ScrollView
             android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:id="@+id/ll_standings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_m" />
+        </ScrollView>
+
+        <ProgressBar
+            android:id="@+id/progress_league"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="@dimen/space_m" />
-    </ScrollView>
+            android:layout_gravity="center"
+            android:contentDescription="@string/progress_ranking"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

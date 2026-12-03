@@ -4,12 +4,16 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.welleague.R
 import com.example.welleague.data.LeagueRepository
 import com.example.welleague.databinding.ActivityLeagueBinding
 import com.example.welleague.databinding.ItemStandingBinding
 import com.example.welleague.model.LeagueStanding
 import com.example.welleague.model.LeagueTier
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class LeagueActivity : BaseActivity() {
     private val binding by lazy { ActivityLeagueBinding.inflate(layoutInflater) }
@@ -18,14 +22,22 @@ class LeagueActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         setupScreen(binding.root, binding.toolbar.root)
-        render(LeagueRepository.me.tier)
+        val tier = intent.getStringExtra(EXTRA_TIER)
+            ?.let { name -> LeagueTier.entries.find { it.name == name } }
+            ?: LeagueRepository.me.tier
+        render(tier)
     }
 
     private fun render(tier: LeagueTier) {
         binding.tvLeagueTitle.text = getString(tier.labelRes)
         binding.llStandings.removeAllViews()
-        for (standing in LeagueRepository.standings(tier)) {
-            binding.llStandings.addView(createRow(standing))
+        binding.progressLeague.visibility = View.VISIBLE
+        lifecycleScope.launch {
+            val standings = withContext(Dispatchers.Default) { LeagueRepository.standings(tier) }
+            for (standing in standings) {
+                binding.llStandings.addView(createRow(standing))
+            }
+            binding.progressLeague.visibility = View.GONE
         }
     }
 
@@ -47,5 +59,9 @@ class LeagueActivity : BaseActivity() {
             row.tvName.setTypeface(row.tvName.typeface, Typeface.BOLD)
         }
         return row.root
+    }
+
+    companion object {
+        const val EXTRA_TIER = "com.example.welleague.extra.TIER"
     }
 }

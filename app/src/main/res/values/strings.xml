@@ -69,6 +69,16 @@
     <string name="badge_role_model_title">롤모델</string>
     <string name="badge_role_model_desc">리그 상승폭 1위로 선정</string>
 
+    <string name="progress_ranking">순위 계산 중</string>
+    <string name="record_date_today_format">오늘 · %s</string>
+    <string name="record_error_steps">걸음 수를 입력하세요</string>
+    <string name="record_error_sleep">0~24 사이 숫자로 입력하세요</string>
+    <string name="record_error_water">물 섭취량을 선택하세요</string>
+    <string name="toast_record_saved">%s 기록을 저장했어요</string>
+    <string name="toast_record_updated">%s 기록을 수정했어요</string>
+    <string name="toast_new_badges">새 배지 획득: %s</string>
+    <string name="badge_separator">, </string>
+
     <string name="league_warmup">워밍업 리그</string>
     <string name="league_stepup">스텝업 리그</string>
     <string name="league_highstep">하이스텝 리그</string>

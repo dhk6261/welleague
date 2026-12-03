@@ -19,6 +19,15 @@
 | 배지 종류 | 첫 기록 / 목표 달성 / 상위권(3위 이내) / 롤모델 | 더 많은 배지 | 핵심 기능(기록·목표·순위·긍정 이탈자)에 하나씩 대응. 지급 로직은 3·5단계 | - |
 | 합성 데이터 표기(UI) | Intro·Main 하단에 "데모 사용자 '나' 1명 · 다른 참가자는 비교용 합성 데이터" | 코드·README에만 표기 | 화면만 보는 사람도 실제 사용자 데이터로 오해하지 않게 함 | - |
 | 순위 목록의 '나' 표시 | 이름 그대로 + 굵게 + 강조 카드 배경 | "나 (나)" 접미사 | 이름이 이미 '나'라 접미사는 중복. 배경·테두리로 충분히 구분됨 | 9 |
+| 결과 전달 방식 | ActivityResultLauncher + Extra(저장일, 수정 여부) | Record가 저장 후 그냥 `finish()`, Main은 `onResume`에서만 갱신 | 화면은 `onResume` 갱신만으로도 되지만, "저장했다/수정했다" Toast와 첫 기록 배지는 **저장이 실제로 일어났을 때만** 띄워야 함. 뒤로 가기로 나간 경우(RESULT_CANCELED)와 구분하려면 결과가 필요 | 11 |
+| 순위 계산 스레드 | `lifecycleScope.launch` + `withContext(Dispatchers.Default)` | 메인 스레드에서 바로 계산 / `GlobalScope` | 30명은 순식간이지만, 실서비스에서 리그 인원·기간이 늘면 메인 스레드를 막아 ANR이 남. Default는 CPU 계산용 스레드 풀. `lifecycleScope`는 화면 종료 시 자동 취소되어 GlobalScope처럼 누수가 없음 | 11 |
+| 공유 데이터 보호 | `synchronized(lock)`로 계산과 저장을 감쌈 | 보호 없음 / 매번 깊은 복사 | 순위 계산은 Default 스레드, 저장은 메인 스레드에서 같은 MutableList를 다룸. 데이터가 작아 잠금 시간이 짧고, 복사보다 코드가 단순 | 11 |
+| 계산 중 표시 | 순위 묶음 INVISIBLE + ProgressBar | 순위 묶음 GONE | INVISIBLE은 자리를 유지해 카드 높이가 그대로라 화면이 흔들리지 않음 | 5 |
+| Record 초기값 | 해당 날짜의 기존 기록을 미리 채움(`savedInstanceState == null`일 때만) | 항상 빈 칸 | 같은 날을 다시 열면 수정하는 흐름이 자연스러움. 회전으로 다시 만들어질 때는 EditText가 스스로 값을 복원하므로 덮어쓰지 않음 | 11 |
+| 같은 날 다시 저장 | 덮어쓰기(upsert) + "수정했어요" 안내 | 거부 / 누적 | 하루 기록은 하루에 하나라는 모델과 맞음 | - |
+| 배지 지급 시점 | 첫 기록: 저장 결과를 받을 때 / 상위권·롤모델: 순위 계산이 끝날 때 / 목표 달성: 5단계 GOAL_ACHIEVED 브로드캐스트 | 앱 시작 시 일괄 판정 | 배지는 사용자가 무언가를 해낸 순간에 알려 줘야 의미가 있음. 같은 배지는 한 번만 지급(`award`가 중복이면 false) | - |
+| 상위권 배지 기준 | 리그 3위 이내 | 1위만 | 1위만이면 대부분이 받을 수 없음. 10명 중 상위 30%는 노력하면 닿을 수 있는 목표. 데모에서도 기록 1번으로 4위→2위가 되어 확인 가능 | - |
+| Extra 키 | `"com.example.welleague.extra.XXX"`를 받는 화면의 `companion object`에 `const val`로 | 문자열을 화면마다 직접 입력 | 패키지 이름을 붙여 다른 앱 Extra와 겹치지 않게 하고, 오타를 컴파일 타임에 막음 | 3·4, 11 |
 
 ## 비슷한 개념 비교
 
@@ -95,3 +104,5 @@ Tudor-Locke & Bassett(2004) 단계: sedentary <5,000 → low active 5,000 → so
 - 동점이면 ① 지난주 점수가 **낮은** 사람(더 낮은 출발점에서 같은 폭을 올림 = 상대 개선율이 더 큼) → ② id 오름차순(결정성 보장 장치, 위 "순위 및 동점 처리" 참고).
 - 순위 1위와 다른 사람이 될 수 있다. 긍정 이탈(positive deviance)은 같은 조건의 집단 안에서 남다르게 좋아진 사례를 찾아 배우자는 개념이므로, "가장 잘하는 사람"이 아니라 "가장 많이 좋아진 사람"을 고른다.
 - 상승폭은 반올림한 점수끼리 비교한다. 부동소수점 오차(예: 0.30000000004)로 동점이 깨지는 것을 막기 위함.
+| startActivity vs ActivityResultLauncher | League·Reward → `startActivity`, Record → `ActivityResultLauncher` | `startActivity`는 **보내기만** 하고 결과를 받지 않음(조회 화면). `ActivityResultLauncher`는 실행한 화면의 결과를 **콜백으로 돌려받음**(입력 화면). 예전 `startActivityForResult`/`onActivityResult`는 requestCode로 결과를 구분해야 했고 deprecated됨. 런처는 생성 시점(프로퍼티)에 등록해 두므로 화면이 회전으로 다시 만들어져도 결과를 놓치지 않음 |
+| ActivityResultContract의 역할 | `ActivityResultContracts.StartActivityForResult()` | Contract는 **"무엇을 넣으면(입력 타입) 무엇이 돌아오는지(출력 타입)"를 정한 규약**. `StartActivityForResult`는 입력 `Intent` → 출력 `ActivityResult(resultCode, data)`. 5단계의 `RequestPermission`은 입력 권한 이름(String) → 출력 허용 여부(Boolean). 같은 런처 구조에 Contract만 바꿔 화면 결과·권한 요청을 모두 처리 |

@@ -66,3 +66,35 @@ A. Intro를 백스택에서 빼기 위해서입니다. 그렇지 않으면 Main�
 
 **Q. 공통 부모 BaseActivity는 왜 만들었나요?**
 A. edge-to-edge, 툴바 연결, 시스템 바 여백, Up 버튼 처리가 다섯 화면에 똑같이 필요해서 `open class`로 한곳에 모았습니다. Intro와 Main은 Up 버튼이 필요 없어 `showUpButton`을 override해 끕니다.
+
+## 핵심 흐름 (3단계)
+
+**Q. 왜 startActivityForResult 대신 ActivityResultLauncher를 썼나요?**
+A. `startActivityForResult`는 deprecated되었고, requestCode로 결과를 구분해야 해서 화면이 많아지면 `onActivityResult`가 분기로 복잡해집니다. 런처는 화면마다 콜백이 따로 있고, 프로퍼티로 미리 등록해 두므로 화면이 회전으로 다시 만들어져도 결과를 놓치지 않습니다.
+
+**Q. ActivityResultContract는 무슨 역할인가요?**
+A. "무엇을 넣으면 무엇이 돌아오는지"를 정한 규약입니다. `StartActivityForResult`는 Intent를 넣고 ActivityResult(resultCode, data)를 받고, 권한 요청용 `RequestPermission`은 권한 이름을 넣고 허용 여부(Boolean)를 받습니다. 런처 구조는 같고 Contract만 바꾸면 됩니다.
+
+**Q. League·Reward는 왜 그냥 startActivity인가요?**
+A. 두 화면은 보여 주기만 하고 Main에 돌려줄 값이 없기 때문입니다. 결과가 필요한 입력 화면(Record)에만 런처를 썼습니다.
+
+**Q. Main은 onResume에서 어차피 다시 그리는데 왜 결과를 받나요?**
+A. 화면 갱신만이라면 onResume으로 충분합니다. 하지만 "기록을 저장했어요/수정했어요" 안내와 첫 기록 배지는 저장이 실제로 일어났을 때만 나와야 하고, 뒤로 가기로 취소한 경우와 구분하려면 결과 코드와 Extra가 필요합니다.
+
+**Q. Extra로 무엇을 주고받나요? 객체 전체를 넘기지 않은 이유는요?**
+A. Main→Record는 날짜(Long), Record→Main은 저장한 날짜와 수정 여부(Long, Boolean), Main→League는 리그 이름(String)입니다. 데이터 자체는 저장소(companion object)에 있으므로 화면 사이에는 무엇을 보여 줄지 식별하는 최소한의 값만 넘겼습니다. Parcelable 구현도 필요 없습니다.
+
+**Q. 30명 순위 계산은 금방 끝나는데 왜 코루틴을 썼나요?**
+A. 지금 데이터는 작지만, 실서비스에서 리그 인원이나 기간이 늘면 메인 스레드에서 계산하다 ANR이 날 수 있는 구조이기 때문입니다. 처음부터 계산을 `Dispatchers.Default`로 분리했고, Logcat에서 `DefaultDispatcher-worker` 스레드에서 실행되는 것을 확인했습니다.
+
+**Q. GlobalScope 대신 lifecycleScope를 쓴 이유는요?**
+A. lifecycleScope는 Activity가 종료되면 진행 중인 작업을 자동으로 취소합니다. GlobalScope는 화면이 사라져도 계속 돌아서, 이미 없어진 뷰를 건드리거나 메모리 누수가 생길 수 있습니다.
+
+**Q. 백그라운드에서 계산하는 동안 기록이 저장되면 충돌하지 않나요?**
+A. 순위 계산과 기록 저장을 같은 lock으로 `synchronized` 처리했습니다. 계산 도중 리스트가 바뀌어 `ConcurrentModificationException`이 나는 것을 막고, 데이터가 작아 잠금 시간도 짧습니다.
+
+**Q. 계산 중에 순위를 GONE이 아니라 INVISIBLE로 숨긴 이유는요?**
+A. INVISIBLE은 자리를 유지하므로 계산 전후로 카드 높이가 그대로입니다. GONE이면 카드가 줄었다가 늘어나며 아래 내용이 위아래로 흔들립니다.
+
+**Q. 잘못된 값을 입력하면 어떻게 되나요?**
+A. 걸음은 숫자 키패드(inputType)로 1차 제한하고, 비어 있으면 `toIntOrNull`이 null을 돌려줘 입력칸에 오류를 표시합니다. 수면은 0~24 범위를 벗어나면 오류, 물은 선택하지 않으면 Toast로 안내하고 저장하지 않습니다.

@@ -11,15 +11,15 @@
 | null 안전성 `?` (기본값) | model/DailyRecord.kt:8 | `note: String? = null` | 메모는 선택 입력이라 없을 수 있음을 타입으로 표현 | 3·4 |
 | null 안전성 `?:`, `?.` | util/ScoreCalculator.kt:34, :41 / data/LeagueRanker.kt:27 | 기록 없는 날은 `?: continue`, `?.steps ?: 0`. 롤모델 없음은 `?.participant?.id` | 기록 누락일과 "롤모델 없음"을 NPE 없이 처리 | 3·4 |
 | open class 상속 / override | model/Participant.kt:3, :9, :18, :21, :28, :33 | `Participant`(open) ← `SyntheticUser`, `MeUser`. `MeUser`가 `isMe`를 override, 공통 `toString` override | '나'와 합성 사용자는 점수 계산을 똑같이 받고 구분 표시만 달라야 함 | 3·4 |
-| companion object | data/LeagueRepository.kt:17, :19, model/Participant.kt:35, model/LeagueTier.kt:11 | 저장소 MutableList, `ME_ID` 상수, `fromAverageSteps` 팩토리 | 화면 여러 곳에서 인스턴스 없이 같은 메모리 데이터에 접근(과제 요건: companion object 안 MutableList) | 3·4 |
+| companion object | data/LeagueRepository.kt:17, :21, model/Participant.kt:35, model/LeagueTier.kt:11 | 저장소 MutableList, `ME_ID` 상수, `fromAverageSteps` 팩토리 | 화면 여러 곳에서 인스턴스 없이 같은 메모리 데이터에 접근(과제 요건: companion object 안 MutableList) | 3·4 |
 | object (싱글턴) | util/ScoreCalculator.kt:7, data/LeagueRanker.kt:7, data/DemoDataGenerator.kt:11, util/DateUtils.kt:5 | 상태 없는 계산 로직을 `object`로 정의 | 상태가 없으므로 인스턴스를 만들 이유가 없고, 단위 테스트에서 바로 호출 가능 | 3·4 |
 | when (조건식) | model/LeagueTier.kt:12, util/ScoreCalculator.kt:25 | 평균 걸음 → 리그, 수면 시간 → 0~1 비율 | 구간 분기를 if-else 사슬보다 읽기 쉽게 표현 | 3·4 |
-| for / in, 범위 | util/ScoreCalculator.kt:33, data/DemoDataGenerator.kt:44, :72, data/LeagueRepository.kt:45 | 7일 범위 `a..b`, `downTo`, `LeagueTier.entries` 순회 | 주간 합산·데모 날짜 생성·리그별 로그 | 3·4 |
-| List / Map | data/DemoDataGenerator.kt:18, :29 / data/LeagueRepository.kt:37 | 리그별 걸음 구간 `Map<LeagueTier, IntRange>`, `filter`/`map`/`sortedWith` | 리그별 설정을 키로 찾고, 컬렉션 연산으로 순위 계산 | 3·4 |
-| 기본값·명명된 매개변수 | data/DemoDataGenerator.kt:30, :69 / data/LeagueRepository.kt:29~30, :39 | `seed = DEFAULT_SEED`, `allowSkip = true`, `today = ...` 를 이름 붙여 호출 | 테스트에서는 날짜·시드를 주입하고, 앱에서는 기본값 사용 | 3·4 |
+| for / in, 범위 | util/ScoreCalculator.kt:33, data/DemoDataGenerator.kt:44, :72, data/LeagueRepository.kt:65 | 7일 범위 `a..b`, `downTo`, `LeagueTier.entries` 순회 | 주간 합산·데모 날짜 생성·리그별 로그 | 3·4 |
+| List / Map | data/DemoDataGenerator.kt:18, :29 / data/LeagueRepository.kt:40 | 리그별 걸음 구간 `Map<LeagueTier, IntRange>`, `filter`/`map`/`sortedWith` | 리그별 설정을 키로 찾고, 컬렉션 연산으로 순위 계산 | 3·4 |
+| 기본값·명명된 매개변수 | data/DemoDataGenerator.kt:30, :69 / data/LeagueRepository.kt:32~33, :42 | `seed = DEFAULT_SEED`, `allowSkip = true`, `today = ...` 를 이름 붙여 호출 | 테스트에서는 날짜·시드를 주입하고, 앱에서는 기본값 사용 | 3·4 |
 | val / var | 전 파일 | 모델 필드는 `val`, 바뀌는 건 `records`(MutableList)뿐 | 불변을 기본으로 두어 의도치 않은 변경을 막음 | 3·4 |
 | 문자열 리소스(string-array) | res/values/strings.xml | 합성 사용자 이름·'나'·리그 이름을 리소스로 | 하드코딩 금지 규칙, 이후 values-en 대응 | 9 |
-| Log.d 검증 | data/LeagueRepository.kt:34, :46, :49 | 태그 `WL`로 리그별 순위·롤모델 출력 | 화면 없이 1단계 로직을 Logcat으로 확인 | 1단계 |
+| Log.d 검증 | data/LeagueRepository.kt:37, :66, :69 | 태그 `WL`로 리그별 순위·롤모델 출력 | 화면 없이 1단계 로직을 Logcat으로 확인 | 1단계 |
 
 ## 2단계 — 화면 뼈대
 
@@ -27,21 +27,38 @@
 
 | 무엇(개념) | 어디(파일:줄) | 어떻게(구현 방식) | 왜(이 기능에 쓴 이유) | 주차 |
 |---|---|---|---|---|
-| lateinit | ui/MainActivity.kt:12, ui/IntroActivity.kt:9, ui/RecordActivity.kt:8 | `private lateinit var binding` 선언 후 `onCreate`에서 inflate | 바인딩은 `onCreate` 전에는 만들 수 없지만 이후로는 절대 null이 아니므로, nullable(`?`)로 두고 매번 `!!`·`?.`를 쓰는 것보다 의도가 분명 | 3·4 |
-| by lazy | ui/LeagueActivity.kt:15, ui/RewardActivity.kt:13, :14 | `private val binding by lazy { ...inflate(layoutInflater) }`, 잠금 배지 투명도 | 처음 접근할 때 한 번만 생성되고 `val`로 고정됨. `lateinit`과 비교해 보여 주려고 두 방식을 화면별로 나눠 씀 | 3·4 |
-| ViewBinding | 모든 ui/*Activity.kt, ui/LeagueActivity.kt:33, ui/RewardActivity.kt:27 | `ActivityXxxBinding.inflate`, 항목은 `ItemStandingBinding.inflate(inflater, parent, false)` | `findViewById` 형변환·오타로 인한 런타임 오류를 컴파일 타임에 막음 | 5 |
-| visibility VISIBLE/GONE | ui/RecordActivity.kt:17, ui/LeagueActivity.kt:44, layout/activity_record.xml:142, layout/item_standing.xml:58 | 메모 체크 시 입력칸 GONE↔VISIBLE, 롤모델 표시는 해당자만 VISIBLE | 안 보일 때 자리도 차지하지 않아야 하는 요소라 INVISIBLE이 아닌 GONE | 5 |
+| lateinit | ui/MainActivity.kt:25, ui/IntroActivity.kt:9, ui/RecordActivity.kt:14 | `private lateinit var binding` 선언 후 `onCreate`에서 inflate | 바인딩은 `onCreate` 전에는 만들 수 없지만 이후로는 절대 null이 아니므로, nullable(`?`)로 두고 매번 `!!`·`?.`를 쓰는 것보다 의도가 분명 | 3·4 |
+| by lazy | ui/LeagueActivity.kt:19, ui/RewardActivity.kt:13, :14 | `private val binding by lazy { ...inflate(layoutInflater) }`, 잠금 배지 투명도 | 처음 접근할 때 한 번만 생성되고 `val`로 고정됨. `lateinit`과 비교해 보여 주려고 두 방식을 화면별로 나눠 씀 | 3·4 |
+| ViewBinding | 모든 ui/*Activity.kt, ui/LeagueActivity.kt:45, ui/RewardActivity.kt:27 | `ActivityXxxBinding.inflate`, 항목은 `ItemStandingBinding.inflate(inflater, parent, false)` | `findViewById` 형변환·오타로 인한 런타임 오류를 컴파일 타임에 막음 | 5 |
+| visibility VISIBLE/GONE | ui/RecordActivity.kt:28, ui/LeagueActivity.kt:56, layout/activity_record.xml:142, layout/item_standing.xml:58 | 메모 체크 시 입력칸 GONE↔VISIBLE, 롤모델 표시는 해당자만 VISIBLE | 안 보일 때 자리도 차지하지 않아야 하는 요소라 INVISIBLE이 아닌 GONE | 5 |
 | inputType | layout/activity_record.xml:66, :82, :140 | 걸음 `number`, 수면 `numberDecimal`, 메모 `textMultiLine` | 입력값에 맞는 키패드를 띄워 잘못된 입력을 원천 차단 | 5 |
-| open class 상속 / override (Activity) | ui/BaseActivity.kt:11, :12, :14, :37 / ui/MainActivity.kt:11 | 공통 부모 `BaseActivity`(edge-to-edge, 툴바, Up 처리). Intro·Main은 `showUpButton`을 false로 override | 5개 화면에 같은 코드를 반복하지 않음 | 3·4 |
-| null 안전성 `?.let ?:` | ui/MainActivity.kt:42~44, ui/BaseActivity.kt:20 | 오늘 기록이 없으면 "—", 툴바 없는 화면(Intro)은 건너뜀 | 기록 누락·선택 인자를 NPE 없이 처리 | 3·4 |
+| open class 상속 / override (Activity) | ui/BaseActivity.kt:11, :12, :14, :37 / ui/MainActivity.kt:24 | 공통 부모 `BaseActivity`(edge-to-edge, 툴바, Up 처리). Intro·Main은 `showUpButton`을 false로 override | 5개 화면에 같은 코드를 반복하지 않음 | 3·4 |
+| null 안전성 `?.let ?:` | ui/MainActivity.kt:95~97, ui/BaseActivity.kt:20 | 오늘 기록이 없으면 "—", 툴바 없는 화면(Intro)은 건너뜀 | 기록 누락·선택 인자를 NPE 없이 처리 | 3·4 |
 | FrameLayout | layout/activity_intro.xml:2 | 로고 묶음 `layout_gravity=center`, 하단 버튼 묶음 `layout_gravity=bottom` | 겹쳐 놓고 위치만 지정하면 되는 단순 화면에 가장 가벼운 레이아웃 | 6 |
 | gravity / layout_gravity | layout/activity_intro.xml:13~14, :44~45 | 같은 LinearLayout에 `layout_gravity`(부모 안에서 나의 위치)와 `gravity`(내 안에서 자식 정렬)를 함께 씀 | 두 속성의 차이를 한 뷰에서 보여 줌 | 6 |
 | ConstraintLayout | layout/activity_main.xml:2, :28, :70, :82, :159, :169 | 툴바→카드→제목→타일 순으로 위에서 아래로 연결, 버튼 줄은 화면 아래에 고정 | 중첩 없이 위·아래 기준을 동시에 잡음 | 6 |
 | LinearLayout weight | layout/activity_main.xml:88, :111, :133, :178~195, layout/activity_record.xml:102~123 | 타일·버튼·라디오를 `width=0dp, weight=1`로 균등 분할 | 화면 폭과 관계없이 1:1:1 비율 유지 | 6 |
 | RelativeLayout align | layout/item_standing.xml:14~15, :24~25, :33~34, :44~45, :52~53 | 순위는 왼쪽 세로 중앙, 점수는 오른쪽 위, 상승폭은 점수 아래 오른쪽 정렬, 이름은 순위와 점수 사이 | 항목 내 요소들이 서로를 기준으로 배치되는 구조 | 6 |
 | GridLayout columnSpan | layout/activity_reward.xml:19, :23, :30, :38 / ui/RewardActivity.kt:35~41 | 2열 그리드. 헤더·요약은 `columnSpan=2`, 배지 칸은 코드에서 `spec(UNDEFINED, 1f)`로 균등 폭 추가 | 배지 카드 격자 + 전체 폭 제목 구성 | 6 |
-| 동적 리스트(LinearLayout addView) | ui/LeagueActivity.kt:26~28, ui/RewardActivity.kt:41 | `removeAllViews` 후 순위마다 항목 뷰를 inflate해 `addView` | RecyclerView 금지 규칙. 10명 고정이라 재활용 없이도 충분 | 5·6 |
-| setOnClickListener | ui/MainActivity.kt:20~22, ui/IntroActivity.kt:17 | 버튼 클릭 시 화면 이동 | 기본 이벤트 처리 | 7 |
-| startActivity / finish() | ui/MainActivity.kt:30, ui/IntroActivity.kt:21~22 | Main에서 각 화면을 `startActivity`, Intro는 Main을 띄운 뒤 `finish()` | Intro를 백스택에서 빼서 Main에서 뒤로 가기를 누르면 바로 종료 | 11 |
+| 동적 리스트(LinearLayout addView) | ui/LeagueActivity.kt:33, :38, ui/RewardActivity.kt:41 | `removeAllViews` 후 순위마다 항목 뷰를 inflate해 `addView` | RecyclerView 금지 규칙. 10명 고정이라 재활용 없이도 충분 | 5·6 |
+| setOnClickListener | ui/MainActivity.kt:38~45, ui/IntroActivity.kt:17 | 버튼 클릭 시 화면 이동 | 기본 이벤트 처리 | 7 |
+| startActivity / finish() | ui/MainActivity.kt:40, :45, ui/IntroActivity.kt:21~22 | Main에서 각 화면을 `startActivity`, Intro는 Main을 띄운 뒤 `finish()` | Intro를 백스택에서 빼서 Main에서 뒤로 가기를 누르면 바로 종료 | 11 |
 | styles / colors / dimens(dp·sp) | res/values/styles.xml, colors.xml, dimens.xml | 카드·글자 스타일, 색, 간격(dp)·글자 크기(sp)를 리소스로 | 하드코딩 금지, 다크 모드·글꼴 크기 변경 대응 준비 | 9 |
 | shape drawable | res/drawable/bg_card.xml, bg_card_me.xml | 둥근 모서리 카드, '나' 강조 카드(테두리 강조) | 이미지 없이 XML로 카드 배경 표현 | 9 |
+
+## 3단계 — 핵심 흐름 (결과 반영·Extra·코루틴)
+
+| 무엇(개념) | 어디(파일:줄) | 어떻게(구현 방식) | 왜(이 기능에 쓴 이유) | 주차 |
+|---|---|---|---|---|
+| ActivityResultLauncher (StartActivityForResult) | ui/MainActivity.kt:28~30, :54~56, :59~68 | `registerForActivityResult(StartActivityForResult())`를 프로퍼티로 등록, `launch(intent)`로 Record 실행, 콜백에서 `RESULT_OK`와 결과 Intent 처리 | Record가 저장했는지·어떤 날을 저장했는지 Main이 돌려받아 Toast와 배지 지급에 사용 | 11 |
+| setResult / finish() | ui/RecordActivity.kt:75~79 | 저장 성공 시 `setResult(RESULT_OK, Intent().putExtra(...))` 후 `finish()` | 결과를 돌려주고 화면을 닫아 Main으로 복귀. 뒤로 가기로 나가면 `RESULT_CANCELED`라 아무것도 하지 않음 | 11 |
+| putExtra / getXxxExtra | ui/MainActivity.kt:42, :55, :62, :64 / ui/RecordActivity.kt:23, :77 / ui/LeagueActivity.kt:25~27 | Main→Record `Long`(날짜), Record→Main `Long`·`Boolean`(저장일·수정 여부), Main→League `String`(리그 이름) | 화면 간 필요한 최소 값만 전달. 키는 각 화면 `companion object`의 `const val`로 정의(ui/RecordActivity.kt:90~92, ui/LeagueActivity.kt:65) | 11 |
+| null 안전성 `?:` (Extra 기본값) | ui/LeagueActivity.kt:25~27, ui/MainActivity.kt:61 | 리그 Extra가 없거나 잘못되면 `?: me.tier`, 결과 Intent가 없으면 `?: return` | 외부에서 잘못된 Intent로 열려도 크래시 없이 기본값으로 동작 | 3·4 |
+| 코루틴 (lifecycleScope + Dispatchers.Default) | ui/MainActivity.kt:78~90, ui/LeagueActivity.kt:35~41 | `lifecycleScope.launch { withContext(Dispatchers.Default) { 순위 계산 } ; UI 갱신 }` | 순위 계산을 메인 스레드 밖에서 실행해 ANR 방지. 화면이 종료되면 lifecycleScope가 작업을 자동 취소 | 11 |
+| Job 취소 | ui/MainActivity.kt:26, :77~78 | 새 계산을 시작하기 전에 이전 `rankingJob`을 `cancel()` | `onResume`이 여러 번 불려도 이전 계산 결과가 나중에 덮어쓰지 않게 함 | 11 |
+| synchronized (공유 데이터 보호) | data/LeagueRepository.kt:43, :45~49 | 순위 계산(Default 스레드)과 기록 저장(메인 스레드)을 같은 lock으로 감쌈 | 계산 도중 리스트가 바뀌어 `ConcurrentModificationException`이 나는 것을 방지 | 11 |
+| visibility INVISIBLE | ui/MainActivity.kt:75, layout/activity_main.xml:53 | 계산 중에는 순위 묶음을 INVISIBLE, ProgressBar를 VISIBLE로. 끝나면 반대로 | 자리를 유지해서 계산 전후로 카드 높이가 바뀌지 않게 함(GONE이면 카드가 줄었다 늘어남) | 5 |
+| 입력 검증 (`toIntOrNull`, `!in`, `error`) | ui/RecordActivity.kt:55~68 | 숫자 변환 실패는 null로 받고, 범위 밖이면 `EditText.error`, 물 미선택은 Toast | 잘못된 입력으로 크래시 나거나 이상한 기록이 저장되지 않게 함 | 3·4, 5 |
+| Map | ui/RecordActivity.kt:95~100 | 라디오 버튼 id → 물 잔 수 `Map<Int, Int>` | 선택된 버튼에서 값을 바로 꺼내고, 미선택(-1)이면 null이 되어 검증과 연결됨 | 3·4 |
+| Toast | ui/MainActivity.kt:66, :103, ui/RecordActivity.kt:67 | 저장·수정 결과, 새 배지, 물 미선택 안내 | 사용자가 앱을 보고 있을 때 잠깐 보여 주면 되는 피드백 | 10 |
+| Log.d (스레드 확인) | ui/MainActivity.kt:80 | 계산 블록 안에서 현재 스레드 이름 출력 → `DefaultDispatcher-worker-N` | 순위 계산이 실제로 메인 스레드 밖에서 도는지 Logcat으로 증명 | 11 |

@@ -15,8 +15,11 @@ import com.example.welleague.util.LOG_TAG
 // 앱 사용자는 데모 사용자 '나' 1명뿐이며, 나머지 참가자는 비교용 합성 데이터다(서버·다중 사용자 아님).
 class LeagueRepository {
     companion object {
+        const val TOP_RANK_FOR_BADGE = 3
+
         val participants: MutableList<Participant> = mutableListOf()
         val earnedBadges: MutableList<Badge> = mutableListOf()
+        private val lock = Any()
 
         val me: MeUser
             get() = participants.first { it.isMe } as MeUser
@@ -37,9 +40,26 @@ class LeagueRepository {
         fun membersOf(tier: LeagueTier): List<Participant> = participants.filter { it.tier == tier }
 
         fun standings(tier: LeagueTier, today: Long = DateUtils.todayEpochDay()): List<LeagueStanding> =
-            LeagueRanker.rank(membersOf(tier), today)
+            synchronized(lock) { LeagueRanker.rank(membersOf(tier), today) }
 
-        fun saveMyRecord(record: DailyRecord) = me.upsert(record)
+        fun saveMyRecord(record: DailyRecord): Boolean = synchronized(lock) {
+            val updated = me.recordOn(record.epochDay) != null
+            me.upsert(record)
+            updated
+        }
+
+        fun award(badge: Badge): Boolean {
+            if (badge in earnedBadges) return false
+            earnedBadges.add(badge)
+            return true
+        }
+
+        fun awardRankBadges(mine: LeagueStanding): List<Badge> {
+            val newBadges = mutableListOf<Badge>()
+            if (mine.rank <= TOP_RANK_FOR_BADGE && award(Badge.TOP3)) newBadges.add(Badge.TOP3)
+            if (mine.isPositiveDeviant && award(Badge.ROLE_MODEL)) newBadges.add(Badge.ROLE_MODEL)
+            return newBadges
+        }
 
         fun logStandings(today: Long = DateUtils.todayEpochDay()) {
             for (tier in LeagueTier.entries) {

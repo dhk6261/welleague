@@ -2,14 +2,32 @@ package com.example.welleague.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.widget.Toast
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
 import com.example.welleague.R
 import com.example.welleague.data.LeagueRepository
 import com.example.welleague.databinding.ActivityMainBinding
+import com.example.welleague.model.Badge
+import com.example.welleague.model.MeUser
 import com.example.welleague.util.DateUtils
+import com.example.welleague.util.LOG_TAG
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : BaseActivity() {
     override val showUpButton: Boolean = false
     private lateinit var binding: ActivityMainBinding
+    private var rankingJob: Job? = null
+
+    private val recordLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result -> onRecordResult(result) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -17,30 +35,75 @@ class MainActivity : BaseActivity() {
         setContentView(binding.root)
         setupScreen(binding.root, binding.toolbar.root)
 
-        binding.btnRecord.setOnClickListener { open(RecordActivity::class.java) }
-        binding.btnLeague.setOnClickListener { open(LeagueActivity::class.java) }
-        binding.btnReward.setOnClickListener { open(RewardActivity::class.java) }
+        binding.btnRecord.setOnClickListener { openRecord() }
+        binding.btnLeague.setOnClickListener {
+            startActivity(
+                Intent(this, LeagueActivity::class.java)
+                    .putExtra(LeagueActivity.EXTRA_TIER, LeagueRepository.me.tier.name)
+            )
+        }
+        binding.btnReward.setOnClickListener { startActivity(Intent(this, RewardActivity::class.java)) }
     }
 
     override fun onResume() {
         super.onResume()
-        renderSummary()
+        refreshSummary()
     }
 
-    private fun open(target: Class<*>) = startActivity(Intent(this, target))
+    private fun openRecord(epochDay: Long = DateUtils.todayEpochDay()) {
+        recordLauncher.launch(
+            Intent(this, RecordActivity::class.java).putExtra(RecordActivity.EXTRA_EPOCH_DAY, epochDay)
+        )
+    }
 
-    private fun renderSummary() {
+    private fun onRecordResult(result: ActivityResult) {
+        if (result.resultCode != RESULT_OK) return
+        val data = result.data ?: return
+        val day = data.getLongExtra(RecordActivity.EXTRA_SAVED_DAY, NO_DAY)
+        if (day == NO_DAY) return
+        val updated = data.getBooleanExtra(RecordActivity.EXTRA_UPDATED, false)
+        val messageRes = if (updated) R.string.toast_record_updated else R.string.toast_record_saved
+        Toast.makeText(this, getString(messageRes, DateUtils.format(day)), Toast.LENGTH_SHORT).show()
+        if (LeagueRepository.award(Badge.FIRST_RECORD)) showNewBadges(listOf(Badge.FIRST_RECORD))
+    }
+
+    private fun refreshSummary() {
         val me = LeagueRepository.me
-        val standings = LeagueRepository.standings(me.tier)
-        val mine = standings.first { it.participant.isMe }
         binding.tvLeagueName.text = getString(me.tier.labelRes)
-        binding.tvMyRank.text = getString(R.string.main_rank_format, mine.rank, standings.size)
-        binding.tvMyScore.text = getString(R.string.main_score_format, mine.thisWeekScore, mine.improvement)
+        renderToday(me)
 
+        binding.groupRank.visibility = View.INVISIBLE
+        binding.progressRank.visibility = View.VISIBLE
+        rankingJob?.cancel()
+        rankingJob = lifecycleScope.launch {
+            val standings = withContext(Dispatchers.Default) {
+                Log.d(LOG_TAG, "ranking on ${Thread.currentThread().name}")
+                LeagueRepository.standings(me.tier)
+            }
+            val mine = standings.first { it.participant.isMe }
+            binding.tvMyRank.text = getString(R.string.main_rank_format, mine.rank, standings.size)
+            binding.tvMyScore.text = getString(R.string.main_score_format, mine.thisWeekScore, mine.improvement)
+            binding.progressRank.visibility = View.GONE
+            binding.groupRank.visibility = View.VISIBLE
+            showNewBadges(LeagueRepository.awardRankBadges(mine))
+        }
+    }
+
+    private fun renderToday(me: MeUser) {
         val today = me.recordOn(DateUtils.todayEpochDay())
         val empty = getString(R.string.empty_value)
         binding.tvTodaySteps.text = today?.let { getString(R.string.stat_steps_value, it.steps) } ?: empty
         binding.tvTodaySleep.text = today?.let { getString(R.string.stat_sleep_value, it.sleepHours) } ?: empty
         binding.tvTodayWater.text = today?.let { getString(R.string.stat_water_value, it.waterCups) } ?: empty
+    }
+
+    private fun showNewBadges(badges: List<Badge>) {
+        if (badges.isEmpty()) return
+        val names = badges.joinToString(getString(R.string.badge_separator)) { getString(it.titleRes) }
+        Toast.makeText(this, getString(R.string.toast_new_badges, names), Toast.LENGTH_LONG).show()
+    }
+
+    companion object {
+        private const val NO_DAY = -1L
     }
 }
