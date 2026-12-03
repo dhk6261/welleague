@@ -11,12 +11,18 @@ import com.example.welleague.databinding.ActivityLeagueBinding
 import com.example.welleague.databinding.ItemStandingBinding
 import com.example.welleague.model.LeagueStanding
 import com.example.welleague.model.LeagueTier
+import com.example.welleague.util.DateUtils
+import com.example.welleague.util.ScoreCalculator
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class LeagueActivity : BaseActivity() {
     private val binding by lazy { ActivityLeagueBinding.inflate(layoutInflater) }
+    private lateinit var currentTier: LeagueTier
+    private var renderJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,20 +31,35 @@ class LeagueActivity : BaseActivity() {
         val tier = intent.getStringExtra(EXTRA_TIER)
             ?.let { name -> LeagueTier.entries.find { it.name == name } }
             ?: LeagueRepository.me.tier
+        binding.btnChangeLeague.setOnClickListener { showLeagueChooser() }
         render(tier)
     }
 
     private fun render(tier: LeagueTier) {
+        currentTier = tier
         binding.tvLeagueTitle.text = getString(tier.labelRes)
         binding.llStandings.removeAllViews()
         binding.progressLeague.visibility = View.VISIBLE
-        lifecycleScope.launch {
+        renderJob?.cancel()
+        renderJob = lifecycleScope.launch {
             val standings = withContext(Dispatchers.Default) { LeagueRepository.standings(tier) }
             for (standing in standings) {
                 binding.llStandings.addView(createRow(standing))
             }
             binding.progressLeague.visibility = View.GONE
         }
+    }
+
+    private fun showLeagueChooser() {
+        val tiers = LeagueTier.entries
+        val labels = tiers.map { getString(it.labelRes) }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.league_choose_title)
+            .setSingleChoiceItems(labels, tiers.indexOf(currentTier)) { dialog, which ->
+                if (tiers[which] != currentTier) render(tiers[which])
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun createRow(s: LeagueStanding): View {
@@ -58,7 +79,29 @@ class LeagueActivity : BaseActivity() {
             row.root.setBackgroundResource(R.drawable.bg_card_me)
             row.tvName.setTypeface(row.tvName.typeface, Typeface.BOLD)
         }
+        row.root.setOnLongClickListener {
+            showDetail(s)
+            true
+        }
         return row.root
+    }
+
+    private fun showDetail(s: LeagueStanding) {
+        val today = DateUtils.todayEpochDay()
+        val thisWeek = ScoreCalculator.weeklyAverage(s.participant, today)
+        val lastWeek = ScoreCalculator.weeklyAverage(s.participant, today - ScoreCalculator.DAYS_PER_WEEK)
+        var message = getString(
+            R.string.detail_message_format,
+            thisWeek.recordedDays, thisWeek.steps, thisWeek.sleepHours, thisWeek.waterCups,
+            lastWeek.recordedDays, lastWeek.steps, lastWeek.sleepHours, lastWeek.waterCups,
+            s.lastWeekScore, s.thisWeekScore, s.improvement
+        )
+        if (s.isPositiveDeviant) message += getString(R.string.detail_role_model_suffix)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.detail_title_format, s.participant.name, s.rank))
+            .setMessage(message)
+            .setPositiveButton(R.string.dialog_ok, null)
+            .show()
     }
 
     companion object {

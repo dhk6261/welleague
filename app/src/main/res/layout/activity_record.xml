@@ -54,6 +54,12 @@
                 style="@style/WL.Text.Caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="@string/record_date_range_hint" />
+
+            <TextView
+                style="@style/WL.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_l"
                 android:text="@string/record_steps_label" />
 

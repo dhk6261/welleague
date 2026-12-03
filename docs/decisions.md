@@ -28,6 +28,18 @@
 | 배지 지급 시점 | 첫 기록: 저장 결과를 받을 때 / 상위권·롤모델: 순위 계산이 끝날 때 / 목표 달성: 5단계 GOAL_ACHIEVED 브로드캐스트 | 앱 시작 시 일괄 판정 | 배지는 사용자가 무언가를 해낸 순간에 알려 줘야 의미가 있음. 같은 배지는 한 번만 지급(`award`가 중복이면 false) | - |
 | 상위권 배지 기준 | 리그 3위 이내 | 1위만 | 1위만이면 대부분이 받을 수 없음. 10명 중 상위 30%는 노력하면 닿을 수 있는 목표. 데모에서도 기록 1번으로 4위→2위가 되어 확인 가능 | - |
 | Extra 키 | `"com.example.welleague.extra.XXX"`를 받는 화면의 `companion object`에 `const val`로 | 문자열을 화면마다 직접 입력 | 패키지 이름을 붙여 다른 앱 Extra와 겹치지 않게 하고, 오타를 컴파일 타임에 막음 | 3·4, 11 |
+| 스와이프 위치·방향 | Intro 화면, 왼쪽으로 밀면 시작 | League에서 좌우로 밀어 리그 전환 | League는 세로 스크롤(ScrollView)이 터치를 먼저 가져가 가로 제스처와 충돌함. Intro는 터치를 소비하는 자식이 버튼뿐이라 제스처가 안정적이고, "밀어서 시작"은 익숙한 패턴 | 7 |
+| 스와이프 구현 | FrameLayout을 상속한 `SwipeFrameLayout`에서 `onTouchEvent` override | Activity의 `onTouchEvent` / `GestureDetector` | 터치를 받는 뷰 자체가 손가락을 따라 움직여야 x와 rawX의 차이가 실제로 드러남(아래 비교 참고). 재사용 가능한 뷰로 분리 | 7 |
+| 스와이프 판정 기준 | 왼쪽으로 120dp 이상 | 화면 폭의 비율 / 속도(fling) | dp라 기기 밀도와 무관하게 같은 물리적 거리. 실측: 200px(약 76dp)은 원위치, 700px은 시작 | 7, 9 |
+| 뒤로 가기 처리 | `OnBackPressedCallback` | `onBackPressed()` override / `onKeyDown(KEYCODE_BACK)` | `onBackPressed()`는 deprecated. Android 16(API 36) 이상을 타깃으로 하면 예측형 뒤로 가기(predictive back)가 기본 적용되어 `onBackPressed()`와 `KEYCODE_BACK` 키 이벤트가 앱에 전달되지 않음. 이 앱은 targetSdk 37이라 콜백 방식만 확실히 동작함 | 7 |
+| Record 나가기 확인 조건 | 화면 입력 ≠ 저장된 기록일 때만 확인 | 항상 확인 / 확인 없음 | 바꾼 게 없는데 매번 물으면 번거롭고, 확인이 없으면 실수로 입력을 잃음. 비교 기준을 저장소의 기록으로 두어 회전 후에도 판단이 같음 | 7 |
+| Main 종료 방식 | 2초 안에 두 번 눌러야 종료 | 종료 확인 다이얼로그 / 바로 종료 | 마지막 화면이라 실수로 닫히는 것을 막되, 다이얼로그보다 가벼움. 시간 측정은 기기 시계 변경에 영향받지 않는 `elapsedRealtime` | 7 |
+| 날짜 선택 범위 | 최근 14일(오늘 포함), 미래 불가 | 제한 없음 | 점수는 최근 14일(이번 주+지난주)만 반영하므로 그 밖의 기록은 순위에 영향이 없어 혼란만 줌. 미래 기록은 의미가 없음 | 10 |
+| 날짜를 바꿨을 때 입력칸 | 그날 기록이 있으면 불러오고, 없으면 입력 중인 값 유지 | 항상 비움 / 항상 유지 | 기록이 있는 날을 고르는 건 "수정하러 간다"는 뜻이므로 불러옴. 없는 날을 고르는 건 "방금 입력한 값을 그날로 저장"하려는 경우가 많아 유지 | 10 |
+| 리그 전환 UI | 헤더의 "리그 변경" 버튼 → `setSingleChoiceItems` 다이얼로그 | 탭 / 스피너 / 스와이프 | 리그 3개 중 하나를 고르는 단일 선택이라 라디오 목록이 정확히 맞음. 확인 버튼 없이 한 번 터치로 닫혀 빠름 | 10 |
+| 참가자 상세 | 카드를 길게 누르면 주간 평균 다이얼로그 | 짧게 눌러 새 화면 | 짧은 터치는 스크롤 시작과 겹침. 상세는 가끔 보는 보조 정보라 다이얼로그로 충분 | 7, 10 |
+| 상세에 표시할 평균 | 기록한 날만으로 평균(기록 일수 함께 표시) | 누락일 0으로 평균 | 점수는 꾸준함을 반영하려고 누락일을 0점으로 치지만, 상세는 "실제로 얼마나 걸었나"를 보여 주는 것이 목적. 대신 기록 일수를 함께 보여 줌 | - |
+| 다이얼로그 빌더 | `MaterialAlertDialogBuilder` | `AlertDialog.Builder` | 만들어지는 것은 같은 `AlertDialog`라 사용법이 같음. Material 3 테마의 모양·색과 맞음 | 10 |
 
 ## 비슷한 개념 비교
 
@@ -106,3 +118,5 @@ Tudor-Locke & Bassett(2004) 단계: sedentary <5,000 → low active 5,000 → so
 - 상승폭은 반올림한 점수끼리 비교한다. 부동소수점 오차(예: 0.30000000004)로 동점이 깨지는 것을 막기 위함.
 | startActivity vs ActivityResultLauncher | League·Reward → `startActivity`, Record → `ActivityResultLauncher` | `startActivity`는 **보내기만** 하고 결과를 받지 않음(조회 화면). `ActivityResultLauncher`는 실행한 화면의 결과를 **콜백으로 돌려받음**(입력 화면). 예전 `startActivityForResult`/`onActivityResult`는 requestCode로 결과를 구분해야 했고 deprecated됨. 런처는 생성 시점(프로퍼티)에 등록해 두므로 화면이 회전으로 다시 만들어져도 결과를 놓치지 않음 |
 | ActivityResultContract의 역할 | `ActivityResultContracts.StartActivityForResult()` | Contract는 **"무엇을 넣으면(입력 타입) 무엇이 돌아오는지(출력 타입)"를 정한 규약**. `StartActivityForResult`는 입력 `Intent` → 출력 `ActivityResult(resultCode, data)`. 5단계의 `RequestPermission`은 입력 권한 이름(String) → 출력 허용 여부(Boolean). 같은 런처 구조에 Contract만 바꿔 화면 결과·권한 요청을 모두 처리 |
+| x vs rawX | 스와이프 이동 거리를 `rawX`로 계산 | `x`/`y`는 **이벤트를 받은 뷰의 왼쪽 위 기준** 좌표, `rawX`/`rawY`는 **화면 전체 기준** 좌표. 이 앱은 터치를 받는 뷰가 손가락을 따라 `translationX`로 움직이므로, 손가락이 움직인 만큼 뷰도 움직여 `x`는 거의 그대로임. 실측 로그 `dx(rawX)=-700 dx(x)=0`, `dx(rawX)=-200 dx(x)=-12`. 그래서 이동 거리는 뷰 위치와 무관한 `rawX`로 계산함 |
+| onKeyDown / onKeyUp / onKeyLongPress vs OnBackPressedCallback | 뒤로 가기는 `OnBackPressedCallback` | `onKeyDown`은 키를 누르는 순간, `onKeyUp`은 뗀 순간, `onKeyLongPress`는 길게 누를 때(`onKeyDown`에서 `event.startTracking()` 필요) 호출되는 **물리 키 이벤트**. 하지만 제스처 내비게이션에는 물리 키가 없고, targetSdk 36 이상에서는 예측형 뒤로 가기 때문에 `KEYCODE_BACK`이 앱에 전달되지 않음. 뒤로 가기는 버튼·제스처·툴바 ←를 모두 같은 경로로 받는 `OnBackPressedCallback`이 맞음. 키 이벤트는 볼륨 키나 하드웨어 키보드처럼 실제 키 입력을 다룰 때 쓰는 것 |

@@ -15,9 +15,11 @@ class IntroActivity : BaseActivity() {
         setupScreen(binding.root)
 
         binding.btnStart.setOnClickListener { goToMain() }
+        binding.root.onSwipeLeft = { goToMain() }
     }
 
     private fun goToMain() {
+        if (isFinishing) return
         startActivity(Intent(this, MainActivity::class.java))
         finish()
     }

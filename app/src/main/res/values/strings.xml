@@ -79,6 +79,21 @@
     <string name="toast_new_badges">새 배지 획득: %s</string>
     <string name="badge_separator">, </string>
 
+    <string name="intro_swipe_hint">← 왼쪽으로 밀어도 시작해요</string>
+    <string name="main_back_to_exit">뒤로 버튼을 한 번 더 누르면 종료돼요</string>
+    <string name="record_date_range_hint">점수에 반영되는 최근 14일 안에서 고를 수 있어요</string>
+    <string name="record_leave_title">저장하지 않고 나갈까요?</string>
+    <string name="record_leave_message">입력한 내용이 사라져요.</string>
+    <string name="record_leave_confirm">나가기</string>
+    <string name="record_leave_cancel">계속 작성</string>
+    <string name="league_change">리그 변경</string>
+    <string name="league_choose_title">리그 선택</string>
+    <string name="league_long_press_hint">카드를 길게 누르면 주간 기록을 볼 수 있어요</string>
+    <string name="detail_title_format">%1$s · %2$d위</string>
+    <string name="detail_message_format">이번 주 평균 (%1$d일 기록)\n걸음 %2$,d보 · 수면 %3$.1f시간 · 물 %4$.1f잔\n\n지난주 평균 (%5$d일 기록)\n걸음 %6$,d보 · 수면 %7$.1f시간 · 물 %8$.1f잔\n\n점수 %9$.1f → %10$.1f (%11$+.1f)</string>
+    <string name="detail_role_model_suffix">\n\n⭐ 이번 주 리그 롤모델이에요. 지난주보다 무엇이 달라졌는지 비교해 보세요.</string>
+    <string name="dialog_ok">확인</string>
+
     <string name="league_warmup">워밍업 리그</string>
     <string name="league_stepup">스텝업 리그</string>
     <string name="league_highstep">하이스텝 리그</string>

@@ -17,6 +17,7 @@
     <dimen name="card_radius">16dp</dimen>
     <dimen name="rank_width">40dp</dimen>
     <dimen name="button_min_height">56dp</dimen>
+    <dimen name="swipe_threshold">120dp</dimen>
     <dimen name="intro_button_width">220dp</dimen>
     <item name="locked_alpha" format="float" type="dimen">0.35</item>
 </resources>

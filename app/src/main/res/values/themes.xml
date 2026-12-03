@@ -3,8 +3,16 @@
         <item name="colorPrimary">@color/wl_primary</item>
         <item name="colorOnPrimary">@color/wl_on_primary</item>
         <item name="android:windowBackground">@color/wl_background</item>
+        <item name="android:colorAccent">@color/wl_primary</item>
+        <item name="android:datePickerDialogTheme">@style/WL.DatePickerDialog</item>
     </style>
 
     <style name="Theme.Welleague" parent="Base.Theme.Welleague" />
+
+    <style name="WL.DatePickerDialog" parent="ThemeOverlay.Material3.Dialog">
+        <item name="android:colorAccent">@color/wl_primary</item>
+        <item name="colorPrimary">@color/wl_primary</item>
+        <item name="android:colorControlActivated">@color/wl_primary</item>
+    </style>
 
 </resources>

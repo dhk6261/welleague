@@ -2,9 +2,11 @@ package com.example.welleague.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
@@ -24,6 +26,7 @@ class MainActivity : BaseActivity() {
     override val showUpButton: Boolean = false
     private lateinit var binding: ActivityMainBinding
     private var rankingJob: Job? = null
+    private var lastBackPressedAt = 0L
 
     private val recordLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -43,6 +46,18 @@ class MainActivity : BaseActivity() {
             )
         }
         binding.btnReward.setOnClickListener { startActivity(Intent(this, RewardActivity::class.java)) }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastBackPressedAt <= BACK_EXIT_WINDOW_MS) {
+                    finish()
+                } else {
+                    lastBackPressedAt = now
+                    Toast.makeText(this@MainActivity, R.string.main_back_to_exit, Toast.LENGTH_SHORT).show()
+                }
+            }
+        })
     }
 
     override fun onResume() {
@@ -105,5 +120,6 @@ class MainActivity : BaseActivity() {
 
     companion object {
         private const val NO_DAY = -1L
+        private const val BACK_EXIT_WINDOW_MS = 2_000L
     }
 }

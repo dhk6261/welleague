@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.example.welleague.ui.SwipeFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/intro_root"
     android:layout_width="match_parent"
@@ -64,5 +64,14 @@
             android:backgroundTint="@color/wl_on_primary"
             android:text="@string/intro_start"
             android:textColor="@color/wl_primary" />
+
+        <TextView
+            android:id="@+id/tv_swipe_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:text="@string/intro_swipe_hint"
+            android:textColor="@color/wl_on_primary_muted"
+            android:textSize="@dimen/text_caption" />
     </LinearLayout>
-</FrameLayout>
+</com.example.welleague.ui.SwipeFrameLayout>

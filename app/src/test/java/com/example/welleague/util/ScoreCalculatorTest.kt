@@ -39,4 +39,19 @@ class ScoreCalculatorTest {
         assertEquals(14.3, ScoreCalculator.weeklyScore(p, 100), delta)
         assertEquals(0.0, ScoreCalculator.weeklyScore(p, 93), delta)
     }
+
+    @Test
+    fun weeklyAverageIgnoresMissingDays() {
+        val p = SyntheticUser(1, "a", LeagueTier.STEPUP, mutableListOf(
+            DailyRecord(100, steps = 8_000, sleepHours = 7f, waterCups = 6),
+            DailyRecord(98, steps = 6_000, sleepHours = 8f, waterCups = 3),
+            DailyRecord(90, steps = 99_999, sleepHours = 1f, waterCups = 1)
+        ))
+        val avg = ScoreCalculator.weeklyAverage(p, 100)
+        assertEquals(2, avg.recordedDays)
+        assertEquals(7_000, avg.steps)
+        assertEquals(7.5, avg.sleepHours, delta)
+        assertEquals(4.5, avg.waterCups, delta)
+        assertEquals(0, ScoreCalculator.weeklyAverage(p, 80).recordedDays)
+    }
 }
