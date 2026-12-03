@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/reward_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.RewardActivity">
+
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/view_toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <GridLayout
+            android:id="@+id/grid_badges"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:padding="@dimen/space_s"
+            android:useDefaultMargins="false">
+
+            <TextView
+                android:id="@+id/tv_reward_header"
+                style="@style/WL.Text.Title"
+                android:layout_columnSpan="2"
+                android:layout_gravity="fill_horizontal"
+                android:layout_margin="@dimen/space_s"
+                android:text="@string/reward_header" />
+
+            <TextView
+                android:id="@+id/tv_reward_footer"
+                style="@style/WL.Text.Caption"
+                android:layout_columnSpan="2"
+                android:layout_gravity="center_horizontal"
+                android:layout_margin="@dimen/space_m"
+                tools:text="1 / 4개 획득" />
+        </GridLayout>
+    </ScrollView>
+</LinearLayout>

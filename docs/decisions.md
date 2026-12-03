@@ -10,8 +10,24 @@
 | 앱 초기화 위치 | `Application.onCreate`에서 `LeagueRepository.init` | 첫 Activity에서 초기화 | 어떤 진입점(런처, 알림 PendingIntent, BOOT_COMPLETED)에서 프로세스가 떠도 데이터가 먼저 준비됨 | 11 |
 | 저장소 형태 | `class LeagueRepository { companion object { MutableList } }` | `object`, Room | 과제 규칙(companion object 안 MutableList, Room 금지). 계산 로직은 상태 없는 `object`로 분리해 테스트 가능하게 함 | 3·4 |
 | 합성 데이터 | 고정 시드(2026) `Random`으로 생성 | 매번 랜덤 / 하드코딩 표 | 시연할 때마다 같은 순위가 나와 시연 가이드와 화면이 일치. 표로 하드코딩하면 420개 기록이 코드에 들어감 | 3·4 |
+| 앱 바 구현 | NoActionBar 테마 + 레이아웃마다 `MaterialToolbar` + `enableEdgeToEdge()` | 테마 기본 ActionBar | targetSdk 35+에서는 edge-to-edge가 강제되어 콘텐츠가 ActionBar 밑에 깔려 가려지는 문제를 에뮬레이터(API 36)에서 확인함. 툴바를 레이아웃 안에 두고 insets를 직접 처리하면 API 24~37에서 동작이 같음 | 6 |
+| 공통 화면 처리 | `open class BaseActivity` (edge-to-edge, 툴바, insets, Up 버튼) | 화면마다 복붙 | 5개 화면 공통 코드 한곳에 모음. Up 버튼은 `onBackPressedDispatcher`로 보내 4단계 OnBackPressedCallback과 같은 경로를 타게 함 | 3·4, 7 |
+| ViewBinding 보관 방식 | Intro·Main·Record는 `lateinit var`, League·Reward는 `by lazy` | 한 가지로 통일 | 두 방식 모두 수업 개념이라 비교해 보여 줌. 이후 `onSaveInstanceState`(Record)처럼 `onCreate` 흐름을 직접 다루는 화면은 `lateinit` | 3·4 |
+| Intro 이후 | Main을 띄우고 `finish()` | Intro를 백스택에 남김 | Main에서 뒤로 가기 시 Intro가 다시 나오는 어색한 흐름 방지 | 11 |
+| 리그 순위 리스트 | LinearLayout + 항목 inflate/`addView` | RecyclerView | 과제 규칙상 금지. 리그당 10명 고정이라 뷰 재활용 이점도 없음 | 5·6 |
+| 배지 화면 | GridLayout 2열, 헤더·요약 `columnSpan=2`, 배지 칸은 코드로 추가 | XML에 배지 칸 고정 | 배지 종류(`Badge` enum)가 늘어도 XML 수정 없이 반영 | 6 |
+| 배지 종류 | 첫 기록 / 목표 달성 / 상위권(3위 이내) / 롤모델 | 더 많은 배지 | 핵심 기능(기록·목표·순위·긍정 이탈자)에 하나씩 대응. 지급 로직은 3·5단계 | - |
+| 합성 데이터 표기(UI) | Intro·Main 하단에 "데모 사용자 '나' 1명 · 다른 참가자는 비교용 합성 데이터" | 코드·README에만 표기 | 화면만 보는 사람도 실제 사용자 데이터로 오해하지 않게 함 | - |
+| 순위 목록의 '나' 표시 | 이름 그대로 + 굵게 + 강조 카드 배경 | "나 (나)" 접미사 | 이름이 이미 '나'라 접미사는 중복. 배경·테두리로 충분히 구분됨 | 9 |
 
-## 점수 공식
+## 비슷한 개념 비교
+
+| 비교 | 이 앱에서의 사용 | 차이와 선택 이유 |
+|---|---|---|
+| gravity vs layout_gravity | Intro의 로고 묶음: `layout_gravity=center` + `gravity=center_horizontal` | `layout_gravity`는 **부모 안에서 나 자신의 위치**(FrameLayout 안 가운데), `gravity`는 **내 안의 자식·글자 정렬**(로고·제목을 가로 가운데로 정렬). 묶음 자체 위치와 그 안의 정렬이 따로 필요해서 둘 다 씀 |
+| INVISIBLE vs GONE | 메모 입력칸, 롤모델 표시 → GONE | INVISIBLE은 안 보여도 자리를 차지하고, GONE은 자리까지 없앰. 메모 칸이 INVISIBLE이면 저장 버튼 위에 빈 공간이 남고, 롤모델 줄이 INVISIBLE이면 모든 항목 높이가 커짐 → GONE. (INVISIBLE은 자리를 유지해야 레이아웃이 흔들리지 않는 곳에 쓸 예정) |
+| RadioGroup vs CheckBox | 물 섭취량 → RadioGroup, 메모 남기기 → CheckBox | RadioGroup은 **여러 보기 중 정확히 하나**(물은 한 값만 가져야 함), CheckBox는 **각각 독립적인 켜기/끄기**(메모 작성 여부). 물을 정밀하게 세기 어려운 자가입력 특성상 2·4·6·8잔 구간 선택이 숫자 입력보다 빠르고, 만점 기준(8잔)과도 맞음 |
+
 
 하루 점수(0~100):
 

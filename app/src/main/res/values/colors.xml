@@ -2,4 +2,18 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="wl_primary">#FF2E7D5B</color>
+    <color name="wl_primary_dark">#FF1B5E40</color>
+    <color name="wl_on_primary">#FFFFFFFF</color>
+    <color name="wl_on_primary_muted">#CCFFFFFF</color>
+    <color name="wl_background">#FFF4F7F5</color>
+    <color name="wl_card">#FFFFFFFF</color>
+    <color name="wl_card_me">#FFE1F2E8</color>
+    <color name="wl_text_primary">#FF1F2A24</color>
+    <color name="wl_text_secondary">#FF5F6B65</color>
+    <color name="wl_accent">#FFF2A900</color>
+    <color name="wl_up">#FF2E7D32</color>
+    <color name="wl_down">#FFC62828</color>
+    <color name="wl_divider">#FFDDE3DF</color>
 </resources>

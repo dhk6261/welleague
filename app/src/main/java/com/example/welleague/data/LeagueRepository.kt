@@ -3,6 +3,7 @@ package com.example.welleague.data
 import android.content.Context
 import android.util.Log
 import com.example.welleague.R
+import com.example.welleague.model.Badge
 import com.example.welleague.model.DailyRecord
 import com.example.welleague.model.LeagueStanding
 import com.example.welleague.model.LeagueTier
@@ -15,6 +16,7 @@ import com.example.welleague.util.LOG_TAG
 class LeagueRepository {
     companion object {
         val participants: MutableList<Participant> = mutableListOf()
+        val earnedBadges: MutableList<Badge> = mutableListOf()
 
         val me: MeUser
             get() = participants.first { it.isMe } as MeUser

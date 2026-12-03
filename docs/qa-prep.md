@@ -40,3 +40,29 @@ A. 앱 프로세스는 런처뿐 아니라 알림 클릭, BOOT_COMPLETED 브로�
 
 **Q. 로직이 맞는지 어떻게 확인했나요?**
 A. 두 가지로 확인했습니다. 첫째, `Log.d("WL")`로 리그별 순위와 롤모델을 Logcat에 출력해 에뮬레이터에서 확인했습니다. 둘째, 점수 공식 경계값, 동점 규칙, 롤모델 없음, 리그 인원(3×10), 결정성을 JVM 단위 테스트 13개로 검증했습니다.
+
+## 화면 구성 (2단계)
+
+**Q. 왜 기본 ActionBar 대신 Toolbar를 직접 넣었나요?**
+A. targetSdk 35 이상에서는 edge-to-edge가 강제되어, 기본 ActionBar를 쓰면 콘텐츠가 바 밑으로 깔려 윗부분이 가려지는 것을 에뮬레이터에서 확인했습니다. 툴바를 레이아웃 안에 넣고 `enableEdgeToEdge()`와 insets를 직접 처리하면 API 24부터 37까지 같은 모양으로 동작합니다.
+
+**Q. lateinit과 by lazy는 어떻게 다르고, 왜 둘 다 썼나요?**
+A. `lateinit var`는 나중에 직접 값을 넣는 변경 가능한 프로퍼티이고, `by lazy`는 처음 읽을 때 블록이 한 번 실행되어 값이 정해지는 `val`입니다. 바인딩처럼 `onCreate`에서 만들어 이후 절대 null이 아닌 값에 둘 다 쓸 수 있어서, 수업 개념을 비교해 보이려고 화면별로 나눠 적용했습니다.
+
+**Q. GONE과 INVISIBLE 중 GONE을 고른 이유는요?**
+A. 메모 입력칸과 롤모델 표시는 안 보일 때 자리도 없어야 합니다. INVISIBLE이면 빈 공간이 남아 저장 버튼이 떠 있거나 모든 순위 항목이 쓸데없이 높아집니다.
+
+**Q. gravity와 layout_gravity는 어떻게 다르죠?**
+A. `layout_gravity`는 부모 안에서 그 뷰 자신이 놓이는 위치이고, `gravity`는 그 뷰 안의 내용(자식·글자)을 정렬하는 방식입니다. Intro 화면에서 로고 묶음은 `layout_gravity=center`로 화면 가운데에 두고, 묶음 안의 로고·제목은 `gravity=center_horizontal`로 가로 가운데 정렬했습니다.
+
+**Q. 물 섭취량은 왜 RadioGroup이고 메모는 CheckBox인가요?**
+A. 물은 여러 보기 중 하나만 골라야 하므로 RadioGroup, 메모 작성 여부는 다른 항목과 무관하게 켜고 끄는 것이므로 CheckBox입니다. 물은 정확히 세기 어려운 자가입력이라 2·4·6·8잔 구간 선택이 숫자 입력보다 빠르고, 만점 기준(8잔)과도 맞습니다.
+
+**Q. RecyclerView 없이 리스트를 어떻게 만들었나요? 성능 문제는 없나요?**
+A. 항목 레이아웃을 ViewBinding으로 inflate해서 LinearLayout에 `addView`로 하나씩 붙였습니다. 리그는 10명 고정이라 화면 밖 뷰를 재활용하는 RecyclerView의 이점이 거의 없고, 과제 규칙상으로도 금지입니다.
+
+**Q. Intro에서 왜 finish()를 호출하나요?**
+A. Intro를 백스택에서 빼기 위해서입니다. 그렇지 않으면 Main에서 뒤로 가기를 눌렀을 때 Intro가 다시 나타나는데, 시작 화면은 한 번만 보면 되는 화면이라 어색합니다.
+
+**Q. 공통 부모 BaseActivity는 왜 만들었나요?**
+A. edge-to-edge, 툴바 연결, 시스템 바 여백, Up 버튼 처리가 다섯 화면에 똑같이 필요해서 `open class`로 한곳에 모았습니다. Intro와 Main은 Up 버튼이 필요 없어 `showUpButton`을 override해 끕니다.

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/WL.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_s">
+
+    <TextView
+        android:id="@+id/tv_rank"
+        style="@style/WL.Text.Title"
+        android:layout_width="@dimen/rank_width"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_centerVertical="true"
+        android:gravity="center"
+        tools:text="1" />
+
+    <TextView
+        android:id="@+id/tv_score"
+        style="@style/WL.Text.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentTop="true"
+        tools:text="88.2점" />
+
+    <TextView
+        android:id="@+id/tv_diff"
+        style="@style/WL.Text.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignEnd="@id/tv_score"
+        android:layout_below="@id/tv_score"
+        tools:text="▲ 3.7" />
+
+    <TextView
+        android:id="@+id/tv_name"
+        style="@style/WL.Text.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="@dimen/space_s"
+        android:layout_toEndOf="@id/tv_rank"
+        android:layout_toStartOf="@id/tv_score"
+        tools:text="지호" />
+
+    <TextView
+        android:id="@+id/tv_role_model"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignStart="@id/tv_name"
+        android:layout_below="@id/tv_name"
+        android:text="@string/league_role_model"
+        android:textColor="@color/wl_accent"
+        android:textSize="@dimen/text_caption"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:visibility="visible" />
+</RelativeLayout>

@@ -13,15 +13,34 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Welleague">
         <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:name=".ui.IntroActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="false"
+            android:label="@string/title_main" />
+        <activity
+            android:name=".ui.RecordActivity"
+            android:exported="false"
+            android:label="@string/title_record"
+            android:parentActivityName=".ui.MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.LeagueActivity"
+            android:exported="false"
+            android:label="@string/title_league"
+            android:parentActivityName=".ui.MainActivity" />
+        <activity
+            android:name=".ui.RewardActivity"
+            android:exported="false"
+            android:label="@string/title_reward"
+            android:parentActivityName=".ui.MainActivity" />
     </application>
 
 </manifest>

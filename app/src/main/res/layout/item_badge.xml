@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/WL.Card"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tv_badge_emoji"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/text_badge_emoji"
+        tools:text="⭐" />
+
+    <TextView
+        android:id="@+id/tv_badge_title"
+        style="@style/WL.Text.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:textStyle="bold"
+        tools:text="롤모델" />
+
+    <TextView
+        android:id="@+id/tv_badge_desc"
+        style="@style/WL.Text.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        tools:text="리그 상승폭 1위로 선정" />
+
+    <TextView
+        android:id="@+id/tv_badge_state"
+        style="@style/WL.Text.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        tools:text="미획득" />
+</LinearLayout>
