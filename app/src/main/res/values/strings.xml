@@ -1,3 +1,41 @@
 <resources>
-    <string name="app_name">welleague</string>
+    <string name="app_name">WellLeague</string>
+    <string name="me_name">나</string>
+
+    <string name="league_warmup">워밍업 리그</string>
+    <string name="league_stepup">스텝업 리그</string>
+    <string name="league_highstep">하이스텝 리그</string>
+
+    <!-- 비교용 합성 사용자(가상 인물) 이름. 실제 사용자 아님 -->
+    <string-array name="synthetic_names">
+        <item>민준</item>
+        <item>서연</item>
+        <item>도윤</item>
+        <item>하은</item>
+        <item>시우</item>
+        <item>지유</item>
+        <item>예준</item>
+        <item>수아</item>
+        <item>주원</item>
+        <item>지아</item>
+        <item>하준</item>
+        <item>서윤</item>
+        <item>지호</item>
+        <item>하린</item>
+        <item>준서</item>
+        <item>채원</item>
+        <item>건우</item>
+        <item>윤서</item>
+        <item>현우</item>
+        <item>다은</item>
+        <item>우진</item>
+        <item>소율</item>
+        <item>선우</item>
+        <item>예린</item>
+        <item>유준</item>
+        <item>지민</item>
+        <item>연우</item>
+        <item>나은</item>
+        <item>은우</item>
+    </string-array>
 </resources>
