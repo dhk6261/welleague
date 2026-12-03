@@ -1,6 +1,10 @@
 package com.example.welleague.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
@@ -9,14 +13,18 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.welleague.R
 import com.example.welleague.data.LeagueRepository
 import com.example.welleague.databinding.ActivityMainBinding
 import com.example.welleague.model.Badge
 import com.example.welleague.model.MeUser
+import com.example.welleague.receiver.GoalAchievedReceiver
+import com.example.welleague.receiver.PowerConnectedReceiver
 import com.example.welleague.util.DateUtils
 import com.example.welleague.util.LOG_TAG
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -32,6 +40,17 @@ class MainActivity : BaseActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { result -> onRecordResult(result) }
 
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        Log.d(LOG_TAG, "POST_NOTIFICATIONS granted=$granted")
+        if (!granted) Toast.makeText(this, R.string.permission_denied_toast, Toast.LENGTH_LONG).show()
+    }
+
+    private val powerReceiver = PowerConnectedReceiver {
+        Toast.makeText(this, R.string.power_connected_toast, Toast.LENGTH_LONG).show()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -46,6 +65,10 @@ class MainActivity : BaseActivity() {
             )
         }
         binding.btnReward.setOnClickListener { startActivity(Intent(this, RewardActivity::class.java)) }
+        binding.btnDemoGoal.setOnClickListener {
+            val target = LeagueRepository.me.tier.stepTarget
+            GoalAchievedReceiver.send(this, steps = target, target = target)
+        }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -58,6 +81,25 @@ class MainActivity : BaseActivity() {
                 }
             }
         })
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(
+            this,
+            powerReceiver,
+            IntentFilter(Intent.ACTION_POWER_CONNECTED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        if (!permissionAsked) {
+            permissionAsked = true
+            requestNotificationPermission()
+        }
+    }
+
+    override fun onStop() {
+        unregisterReceiver(powerReceiver)
+        super.onStop()
     }
 
     override fun onResume() {
@@ -112,6 +154,24 @@ class MainActivity : BaseActivity() {
         binding.tvTodayWater.text = today?.let { getString(R.string.stat_water_value, it.waterCups) } ?: empty
     }
 
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val permission = Manifest.permission.POST_NOTIFICATIONS
+        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) return
+        if (shouldShowRequestPermissionRationale(permission)) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.permission_rationale_title)
+                .setMessage(R.string.permission_rationale_message)
+                .setPositiveButton(R.string.permission_allow) { _, _ -> notificationPermissionLauncher.launch(permission) }
+                .setNegativeButton(R.string.permission_later) { _, _ ->
+                    Toast.makeText(this, R.string.permission_denied_toast, Toast.LENGTH_LONG).show()
+                }
+                .show()
+        } else {
+            notificationPermissionLauncher.launch(permission)
+        }
+    }
+
     private fun showNewBadges(badges: List<Badge>) {
         if (badges.isEmpty()) return
         val names = badges.joinToString(getString(R.string.badge_separator)) { getString(it.titleRes) }
@@ -121,5 +181,6 @@ class MainActivity : BaseActivity() {
     companion object {
         private const val NO_DAY = -1L
         private const val BACK_EXIT_WINDOW_MS = 2_000L
+        private var permissionAsked = false
     }
 }

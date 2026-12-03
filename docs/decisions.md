@@ -40,6 +40,19 @@
 | 참가자 상세 | 카드를 길게 누르면 주간 평균 다이얼로그 | 짧게 눌러 새 화면 | 짧은 터치는 스크롤 시작과 겹침. 상세는 가끔 보는 보조 정보라 다이얼로그로 충분 | 7, 10 |
 | 상세에 표시할 평균 | 기록한 날만으로 평균(기록 일수 함께 표시) | 누락일 0으로 평균 | 점수는 꾸준함을 반영하려고 누락일을 0점으로 치지만, 상세는 "실제로 얼마나 걸었나"를 보여 주는 것이 목적. 대신 기록 일수를 함께 보여 줌 | - |
 | 다이얼로그 빌더 | `MaterialAlertDialogBuilder` | `AlertDialog.Builder` | 만들어지는 것은 같은 `AlertDialog`라 사용법이 같음. Material 3 테마의 모양·색과 맞음 | 10 |
+| 알림 권한 요청 시점 | Main 첫 진입 시 한 번(프로세스당) | 목표 달성 순간에 요청 / 요청 안 함 | 부팅 알림(BootReceiver)은 앱 화면이 없을 때 발생해 그 순간엔 물어볼 수 없음. 앱의 핵심 보상(배지 알림)과 직결되므로 처음에 요청. 한 번 거부했다면 `shouldShowRequestPermissionRationale`로 이유 다이얼로그를 먼저 보여 줌 | 10 |
+| 권한 거부 시 | Toast로 안내하고 알림 대신 Toast로 목표 달성 표시. 배지는 그대로 지급 | 기능 차단 / 반복 요청 | 과제 요건(거부해도 정상 동작). 알림은 "전달 수단"일 뿐 배지 지급 자체와는 무관 | 10 |
+| 알림 채널 구성 | 리그 소식(DEFAULT) / 목표 달성(HIGH) 2개 | 채널 1개 | 사용자가 종류별로 끌 수 있어야 함(예: 리그 소식은 끄고 목표 달성만 받기). 목표 달성은 즉시 보여 줄 가치가 있어 heads-up(HIGH) | 10 |
+| 채널 생성 위치 | `Application.onCreate` | 알림 보낼 때마다 / Main에서 | 부팅 직후 리시버처럼 화면 없이 프로세스가 시작돼도 채널이 먼저 존재. 같은 id로 다시 만들어도 무시되므로 안전 | 10 |
+| 알림 클릭 이동 | 리그 소식 → Main, 목표 달성 → Reward(`TaskStackBuilder`로 Main을 부모로) | 모두 Intro | 알림 내용과 바로 관련된 화면으로 보냄. Reward에서 뒤로 가기 시 앱이 닫히지 않고 Main으로 돌아오게 백스택 구성 | 10 |
+| PendingIntent 플래그 | `FLAG_IMMUTABLE` + `FLAG_UPDATE_CURRENT` | `FLAG_MUTABLE` | API 31+는 둘 중 하나 명시가 필수. 다른 앱이 Intent를 바꿀 필요가 없으므로 IMMUTABLE이 안전 | 10 |
+| 진동 패턴 | 0 → 120ms 진동 → 80ms 쉼 → 220ms 진동, 반복 없음 | 단일 진동 / 채널 진동 | "톡-톡" 두 번은 성취 피드백으로 구분이 잘 됨. 진동 개념(VibratorManager/VibrationEffect)을 코드로 보여 주기 위해 채널 기본 진동에 맡기지 않음 | 10 |
+| GOAL_ACHIEVED 발생 조건 | 저장한 걸음 ≥ 리그 목표(워밍업 5,000 / 스텝업 10,000 / 하이스텝 12,500) + 데모 버튼 | 걸음 외 지표 포함 | 리그 기준 지표가 걸음이고 목표값도 리그별로 이미 정의돼 있음(점수 공식과 같은 목표). 데모 버튼은 과제 요건(입력 없이 즉시 확인) | 12 |
+| GOAL_ACHIEVED 수신 방식 | 매니페스트 정적 리시버(`exported=false`) + `setPackage`로 보냄 | 동적 리시버 / 직접 함수 호출 | 화면이 닫혀도 배지·알림이 동작해야 함. API 26+는 암시적 방송을 정적 리시버에 전달하지 않으므로 `setPackage`로 우리 앱만 대상으로 지정. `exported=false`라 다른 앱이 보내거나 가로챌 수 없음 | 12 |
+| 목표 달성 알림 반복 | 배지는 한 번만, 알림은 달성할 때마다(문구만 다름) | 배지와 같이 한 번만 | 매일 목표를 넘기는 것 자체가 칭찬받을 행동. 데모 버튼을 여러 번 눌러도 알림이 떠서 시연이 쉬움 | - |
+| 전원 연결 리시버 | Main에서만 `onStart` 등록 / `onStop` 해제, Toast | 매니페스트 등록 / `onCreate`~`onDestroy` | API 26+에서 `ACTION_POWER_CONNECTED`는 매니페스트로 받을 수 없음. 안내는 화면을 볼 때만 의미가 있으므로 화면이 보이는 구간(onStart~onStop)에 맞춤. onDestroy에서 해제하면 백그라운드에서도 Toast가 뜸 | 12 |
+| 동적 리시버 등록 플래그 | `ContextCompat.registerReceiver(..., RECEIVER_NOT_EXPORTED)` | 플래그 없이 `registerReceiver` | API 34+를 타깃으로 하면 앱이 보내는 방송을 받는 동적 리시버는 공개 여부 플래그가 필수(시스템 방송만 받으면 면제). 이 리시버는 시스템 방송만 받지만 "다른 앱 방송은 받지 않는다"를 명시하려고 NOT_EXPORTED를 지정. 시스템 방송은 NOT_EXPORTED여도 수신됨 | 12 |
+| BOOT_COMPLETED 리시버 동작 | 순위 계산 없이 "리그 순위를 확인해 보세요" 알림만 | 부팅 시 순위를 계산해 알림에 표시 | 리시버는 메인 스레드에서 짧게 끝나야 하고(포그라운드 방송 기준 10초를 넘기면 ANR), 이 앱의 코루틴 규칙(lifecycleScope + Default)은 생명주기가 없는 리시버에서 쓸 수 없음. 계산은 앱을 열었을 때 코루틴으로 | 12 |
 
 ## 비슷한 개념 비교
 
@@ -120,3 +133,5 @@ Tudor-Locke & Bassett(2004) 단계: sedentary <5,000 → low active 5,000 → so
 | ActivityResultContract의 역할 | `ActivityResultContracts.StartActivityForResult()` | Contract는 **"무엇을 넣으면(입력 타입) 무엇이 돌아오는지(출력 타입)"를 정한 규약**. `StartActivityForResult`는 입력 `Intent` → 출력 `ActivityResult(resultCode, data)`. 5단계의 `RequestPermission`은 입력 권한 이름(String) → 출력 허용 여부(Boolean). 같은 런처 구조에 Contract만 바꿔 화면 결과·권한 요청을 모두 처리 |
 | x vs rawX | 스와이프 이동 거리를 `rawX`로 계산 | `x`/`y`는 **이벤트를 받은 뷰의 왼쪽 위 기준** 좌표, `rawX`/`rawY`는 **화면 전체 기준** 좌표. 이 앱은 터치를 받는 뷰가 손가락을 따라 `translationX`로 움직이므로, 손가락이 움직인 만큼 뷰도 움직여 `x`는 거의 그대로임. 실측 로그 `dx(rawX)=-700 dx(x)=0`, `dx(rawX)=-200 dx(x)=-12`. 그래서 이동 거리는 뷰 위치와 무관한 `rawX`로 계산함 |
 | onKeyDown / onKeyUp / onKeyLongPress vs OnBackPressedCallback | 뒤로 가기는 `OnBackPressedCallback` | `onKeyDown`은 키를 누르는 순간, `onKeyUp`은 뗀 순간, `onKeyLongPress`는 길게 누를 때(`onKeyDown`에서 `event.startTracking()` 필요) 호출되는 **물리 키 이벤트**. 하지만 제스처 내비게이션에는 물리 키가 없고, targetSdk 36 이상에서는 예측형 뒤로 가기 때문에 `KEYCODE_BACK`이 앱에 전달되지 않음. 뒤로 가기는 버튼·제스처·툴바 ←를 모두 같은 경로로 받는 `OnBackPressedCallback`이 맞음. 키 이벤트는 볼륨 키나 하드웨어 키보드처럼 실제 키 입력을 다룰 때 쓰는 것 |
+| Toast vs Notification | 화면을 보고 있을 때(저장 결과, 충전 시작, 두 번 눌러 종료) → Toast. 앱 밖에서도 알아야 할 때(부팅 후 리그 소식, 목표 달성) → Notification | Toast는 **앱 화면 위에 잠깐 떴다 사라지는** 가벼운 안내로 기록이 남지 않고 권한도 필요 없음. Notification은 **상태 표시줄·알림창에 남아** 나중에도 볼 수 있고, 누르면 화면을 여는 PendingIntent를 담을 수 있으며 33+는 권한이 필요. 그래서 알림 권한이 없을 때는 목표 달성을 Toast로 대신 보여 줌 |
+| 정적 리시버 vs 동적 리시버 | BOOT_COMPLETED·GOAL_ACHIEVED → 정적(매니페스트), ACTION_POWER_CONNECTED → 동적(코드) | 정적 리시버는 **앱이 실행 중이 아니어도** 시스템이 프로세스를 띄워 전달(부팅 알림에 필수). 동적 리시버는 **등록한 컴포넌트가 살아 있는 동안만** 받음. API 26+부터 대부분의 암시적 방송(전원 연결 포함)은 정적 리시버로 받을 수 없어 동적 등록이 필수이며, BOOT_COMPLETED는 예외 목록에 있어 정적 등록 가능 |

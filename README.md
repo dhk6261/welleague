@@ -17,6 +17,14 @@
 
 점수 공식과 롤모델 선정 규칙은 [docs/decisions.md](docs/decisions.md)를 참고하세요.
 
+## 권한
+
+| 권한 | 종류 | 용도 | 거부 시 |
+|---|---|---|---|
+| POST_NOTIFICATIONS (Android 13+) | 위험 권한, 실행 중 요청 | 목표 달성·리그 소식 알림 | 알림 대신 Toast로 안내, 다른 기능은 그대로 동작 |
+| VIBRATE | 일반 권한, 자동 허용 | 목표 달성 진동 | - |
+| RECEIVE_BOOT_COMPLETED | 일반 권한, 자동 허용 | 부팅 후 리그 소식 알림 | - |
+
 ## 실행 방법
 
 1. Android Studio로 이 폴더를 엽니다.

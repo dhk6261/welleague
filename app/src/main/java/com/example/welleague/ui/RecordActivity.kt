@@ -11,6 +11,7 @@ import com.example.welleague.data.DemoDataGenerator
 import com.example.welleague.data.LeagueRepository
 import com.example.welleague.databinding.ActivityRecordBinding
 import com.example.welleague.model.DailyRecord
+import com.example.welleague.receiver.GoalAchievedReceiver
 import com.example.welleague.util.DateUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Calendar
@@ -142,6 +143,8 @@ class RecordActivity : BaseActivity() {
         val updated = LeagueRepository.saveMyRecord(
             DailyRecord(epochDay = epochDay, steps = steps, sleepHours = sleep, waterCups = water, note = note)
         )
+        val target = LeagueRepository.me.tier.stepTarget
+        if (steps >= target) GoalAchievedReceiver.send(this, steps = steps, target = target)
         setResult(
             RESULT_OK,
             Intent().putExtra(EXTRA_SAVED_DAY, epochDay).putExtra(EXTRA_UPDATED, updated)

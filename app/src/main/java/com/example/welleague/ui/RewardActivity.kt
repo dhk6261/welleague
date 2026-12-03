@@ -17,11 +17,16 @@ class RewardActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         setupScreen(binding.root, binding.toolbar.root)
+    }
+
+    override fun onResume() {
+        super.onResume()
         render()
     }
 
     private fun render() {
         val grid = binding.gridBadges
+        grid.removeViews(1, grid.indexOfChild(binding.tvRewardFooter) - 1)
         val margin = resources.getDimensionPixelSize(R.dimen.space_s)
         for (badge in Badge.entries) {
             val cell = ItemBadgeBinding.inflate(layoutInflater, grid, false)

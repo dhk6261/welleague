@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".WellLeagueApp"
         android:allowBackup="true"
@@ -41,6 +45,21 @@
             android:exported="false"
             android:label="@string/title_reward"
             android:parentActivityName=".ui.MainActivity" />
+
+        <receiver
+            android:name=".receiver.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".receiver.GoalAchievedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.welleague.action.GOAL_ACHIEVED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

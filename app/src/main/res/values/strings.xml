@@ -94,6 +94,24 @@
     <string name="detail_role_model_suffix">\n\n⭐ 이번 주 리그 롤모델이에요. 지난주보다 무엇이 달라졌는지 비교해 보세요.</string>
     <string name="dialog_ok">확인</string>
 
+    <string name="main_demo_goal">🎯 데모: 목표 달성 이벤트 보내기</string>
+    <string name="power_connected_toast">충전을 시작했어요. 충전하는 동안 오늘 기록을 정리해 볼까요?</string>
+    <string name="permission_rationale_title">알림을 허용해 주세요</string>
+    <string name="permission_rationale_message">걸음 목표를 달성하거나 배지를 받으면 알림으로 알려 드려요. 허용하지 않아도 앱은 그대로 쓸 수 있어요.</string>
+    <string name="permission_allow">허용하기</string>
+    <string name="permission_later">나중에</string>
+    <string name="permission_denied_toast">알림이 꺼져 있어요. 목표 달성 소식은 화면 안내(Toast)로 대신 알려 드려요.</string>
+    <string name="channel_league_name">리그 소식</string>
+    <string name="channel_league_desc">리그 순위와 롤모델 소식</string>
+    <string name="channel_goal_name">목표 달성</string>
+    <string name="channel_goal_desc">걸음 목표 달성과 배지 지급 알림</string>
+    <string name="notif_league_title">WellLeague 리그 소식</string>
+    <string name="notif_league_boot_text">새로운 하루예요. 이번 주 리그 순위와 롤모델을 확인해 보세요.</string>
+    <string name="notif_goal_title">🎯 걸음 목표 달성!</string>
+    <string name="notif_goal_text_new">%1$,d보 / 목표 %2$,d보 · \'목표 달성\' 배지를 받았어요</string>
+    <string name="notif_goal_text_again">%1$,d보 / 목표 %2$,d보 · 오늘도 목표를 해냈어요</string>
+    <string name="toast_goal_fallback">🎯 걸음 목표 달성! (%1$,d보 / 목표 %2$,d보)</string>
+
     <string name="league_warmup">워밍업 리그</string>
     <string name="league_stepup">스텝업 리그</string>
     <string name="league_highstep">하이스텝 리그</string>
