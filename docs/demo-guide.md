@@ -19,7 +19,7 @@
 ## 0. 실행
 
 1. Android Studio에서 프로젝트 폴더를 연다. Gradle Sync가 끝날 때까지 기다린다.
-2. 에뮬레이터(Medium Phone, API 36)를 선택하고 **Run ▶**을 누른다.
+2. 에뮬레이터를 선택하고 **Run ▶**을 누른다. 테스트 환경은 Medium Phone, API 36이다. 앱별 언어 설정과 알림 권한 확인을 위해 **Android 13(API 33) 이상** 에뮬레이터를 권장한다.
    [스크린샷: 00_run.png]
 3. **언어 확인**: 에뮬레이터 시스템 언어가 영어면 앱도 영어로 표시된다(values-en). 이 가이드의 한국어 화면으로 보려면 **Settings → Apps → (See all apps) → WellLeague → Language → 한국어** 또는 **Settings → System → Languages → App languages → WellLeague**(Android 13+ 앱별 언어)로 바꾼다. 시스템 언어는 바꾸지 않아도 된다. 영어 화면 확인은 6-1절.
 4. Intro에서 시작하면 Main에서 **알림 권한 요청**이 뜬다. 처음 시연은 **Allow(허용)**를 권장한다(거부 시 동작은 5-2절에서 확인).
@@ -50,7 +50,7 @@
    [스크린샷: 05_reward.png]
 5. **기록하기** 버튼: 걸음(숫자 키패드), 수면(소수점 키패드), 물(라디오 4개), "메모 남기기" 체크박스가 있다. 체크하면 메모 입력칸이 나타나고, 해제하면 자리까지 사라진다(GONE).
    [스크린샷: 06_record.png]
-6. Main에서 뒤로 가기를 누르면 Intro로 돌아가지 않고 앱이 종료된다(Intro는 `finish()`됨).
+6. Main에서 뒤로 가기를 눌러도 Intro로 돌아가지 않는다(Intro는 `finish()`됨). 실수로 닫히지 않도록 2초 안에 두 번 눌러야 종료된다(4-2절).
 
 ## 3. 기록 저장과 순위 반영
 
@@ -69,16 +69,20 @@
 6. **리그 순위**: '나'가 2위로 올라가 있다.
    [스크린샷: 13_league_after_record.png]
 7. Logcat(`tag:WL`)에 `ranking on DefaultDispatcher-worker-N`이 찍힌다. 순위 계산이 메인 스레드가 아닌 백그라운드 스레드에서 실행됨을 보여 준다.
+   [스크린샷: 01_logcat_standings.png] (맨 아래 줄)
 
 > 기록 화면에서 저장하지 않고 뒤로 가기를 누르면(RESULT_CANCELED) Toast도 배지도 없다.
-> 데이터는 메모리에만 있으므로 앱을 완전히 종료했다가 다시 실행하면 처음 상태(4위)로 돌아간다.
+> 데이터는 메모리에만 있으므로 앱 프로세스를 종료했다가(Android Studio의 **Stop ■** 후 다시 **Run ▶**) 실행하면 처음 상태(4위)로 돌아간다. 뒤로 가기로 화면만 닫으면 프로세스가 남아 있어 데이터도 유지된다.
 
 ## 4. 이벤트와 다이얼로그
 
 ### 4-1. 스와이프로 시작 (onTouchEvent, x/rawX)
-1. 앱을 다시 실행해 Intro 화면에서 화면 가운데를 **왼쪽으로 조금만** 민다. 화면이 손가락을 따라오다가 손을 떼면 제자리로 돌아온다.
-2. 이번에는 **왼쪽 끝까지 길게** 민다. 화면이 밀려 나가며 Main으로 이동한다.
-3. Logcat(`tag:WL`)에서 `swipe end: dx(rawX)=-700 dx(x)=0` 같은 줄을 확인한다. 화면이 손가락을 따라 움직이기 때문에 뷰 기준인 `x`로는 이동 거리가 거의 0이고, 화면 기준인 `rawX`가 실제 이동 거리다.
+1. Main에서 뒤로 가기를 2초 안에 두 번 눌러 앱을 닫고, 앱 아이콘으로 다시 실행해 Intro 화면을 띄운다.
+2. 화면 가운데를 **왼쪽으로 조금만** 민다. 화면이 손가락을 따라오다가 손을 떼면 제자리로 돌아온다.
+3. 이번에는 **왼쪽으로 길게**(화면 폭의 1/3 이상) 민다. 화면이 밀려 나가며 Main으로 이동한다.
+   [스크린샷: 39_intro_swiping.png] (밀고 있는 도중. Intro 화면 전체가 손가락을 따라 왼쪽으로 움직인다)
+4. Logcat(`tag:WL`)에서 `swipe end: dx(rawX)=-700 dx(x)=0` 같은 줄을 확인한다. 화면이 손가락을 따라 움직이기 때문에 뷰 기준인 `x`로는 이동 거리가 거의 0이고, 화면 기준인 `rawX`가 실제 이동 거리다.
+   [스크린샷: 01_logcat_standings.png] (아래에서 둘째 줄 `dx(rawX)=-817 dx(x)=0`)
 
 > 에뮬레이터에서는 마우스로 누른 채 끌면 된다.
 
@@ -117,23 +121,24 @@
    [스크린샷: 25_goal_headsup.png]
 3. 알림창을 내려 알림을 누르면 **보상** 화면이 열리고 "목표 달성" 배지가 획득 상태다. 뒤로 가기를 누르면 앱이 닫히지 않고 Main으로 돌아온다.
    [스크린샷: 26_reward_from_notification.png]
-4. Logcat: `GOAL_ACHIEVED received: steps=10000 target=10000 newBadge=true`
+4. Logcat: `GOAL_ACHIEVED received: steps=10000 target=10000 newBadge=false`. 3절에서 이미 "목표 달성" 배지를 받았으므로 `false`다(처음 받을 때는 `true`).
 5. 기록하기에서 걸음을 리그 목표(스텝업 10,000) 이상으로 저장해도 같은 브로드캐스트가 자동으로 발생한다.
 
 > 진동은 에뮬레이터에서 느낄 수 없다. 실제 기기에서 확인하거나, 터미널에서 `adb shell dumpsys vibrator_manager`를 실행하면 `com.example.welleague`의 진동 기록(0·120·80·220ms 패턴)을 볼 수 있다.
 
 ### 5-2. 알림 권한을 거부했을 때
+> **준비**: 0절에서 허용했다면 거부 상태로 되돌려야 한다. 에뮬레이터에서 앱을 삭제(앱 아이콘 길게 누르기 → App info → Uninstall)한 뒤 Android Studio에서 다시 **Run ▶** 한다. 권한을 바꾸면 앱 프로세스가 재시작되어 데이터도 초기 상태로 돌아간다(메모리 저장).
+
 1. 처음 실행 시 권한 창에서 **Don't allow(허용 안 함)**를 누르면 "알림이 꺼져 있어요…" Toast가 뜨고 앱은 그대로 동작한다.
    [스크린샷: 23_permission_denied_toast.png]
 2. 이 상태에서 데모 버튼을 누르면 알림 대신 "🎯 걸음 목표 달성! (10,000보 / 목표 10,000보)" Toast가 뜨고, 배지는 그대로 지급된다.
    [스크린샷: 24_goal_toast_fallback.png]
-3. 한 번 거부한 뒤 앱을 다시 실행하면, 시스템 창 대신 앱이 **"알림을 허용해 주세요"** 설명 다이얼로그를 먼저 보여 준다(rationale). **허용하기**를 누르면 시스템 권한 창이 뜬다.
+3. Android Studio에서 **Stop ■** 후 다시 **Run ▶** 하면(앱 프로세스 재시작), 시스템 창 대신 앱이 **"알림을 허용해 주세요"** 설명 다이얼로그를 먼저 보여 준다(rationale). 한 번 거부한 이력이 있을 때만 나타난다.
    [스크린샷: 22_permission_rationale.png]
-
-> 권한 상태를 처음으로 되돌리려면 앱을 삭제 후 다시 Run 하거나, 설정 → 앱 → WellLeague → 알림에서 바꾼다. 권한을 바꾸면 앱 프로세스가 재시작되어 데이터도 초기 상태로 돌아간다(메모리 저장).
+4. **허용하기** → 시스템 권한 창에서 **Allow**를 누른다. 다음 5-4절의 부팅 알림을 보려면 권한이 허용되어 있어야 한다.
 
 ### 5-3. 충전 연결 (동적 리시버 ACTION_POWER_CONNECTED)
-에뮬레이터 오른쪽 툴바의 **⋯ (Extended Controls)** → **Battery**를 연다.
+에뮬레이터 툴바의 **⋯ / ⋮ (Extended Controls)** 버튼 → **Battery**를 연다. (Android Studio 안에 에뮬레이터가 열려 있으면 Running Devices 툴바 오른쪽 끝의 ⋮, 별도 창이면 오른쪽 세로 툴바 맨 아래의 ⋯)
 1. **Charger connection**을 **None**으로 바꾼다(충전 해제).
 2. Main 화면이 보이는 상태에서 **Charger connection**을 **AC charger**로 바꾼다 → "충전을 시작했어요…" Toast.
    [스크린샷: 27_power_toast.png]
@@ -141,10 +146,13 @@
 4. 터미널을 쓴다면 같은 동작: `adb shell dumpsys battery unplug` → `adb shell dumpsys battery set ac 1`, 끝나면 `adb shell dumpsys battery reset`.
 
 ### 5-4. 부팅 알림 (정적 리시버 BOOT_COMPLETED)
-1. 앱을 한 번 이상 실행한 상태(설치 직후 한 번도 실행하지 않은 앱은 부팅 방송을 받지 못함)에서 에뮬레이터를 재부팅한다: Extended Controls 아래쪽 전원 버튼을 길게 눌러 **Restart**, 또는 터미널에서 `adb reboot`.
+1. 앱을 한 번 이상 실행한 상태(설치 직후 한 번도 실행하지 않은 앱은 부팅 방송을 받지 못함)에서 에뮬레이터를 재부팅한다: 에뮬레이터 툴바의 **전원(⏻) 버튼을 길게** 눌러 나오는 메뉴에서 **Restart**, 또는 터미널에서 `adb reboot`.
 2. 부팅이 끝나고 잠시(최대 1~2분) 기다리면 "WellLeague 리그 소식 — 새로운 하루예요. 이번 주 리그 순위와 롤모델을 확인해 보세요." 알림이 온다. 누르면 Main이 열린다.
    [스크린샷: 28_boot_notification.png]
 3. Logcat: `BOOT_COMPLETED received: league news posted=true`. 앱을 열지 않았는데도 시스템이 이 리시버 때문에 앱 프로세스를 시작한 것이다.
+   [스크린샷: 01_logcat_standings.png] (아래에서 셋째 줄)
+
+> 앱 언어를 설정 앱에서 한국어로 바꿔 두었다면 재부팅 후에도 유지되어 알림이 한국어로 온다.
 
 > 부팅 직후 에뮬레이터가 느려 "System UI isn't responding" 창이 뜰 수 있다. **Wait**를 누르면 된다(앱과 무관).
 
@@ -155,6 +163,7 @@
 2. 모든 문자열이 영어로 바뀌고 합성 사용자 이름도 영어(James, Chloe…)가 된다. 순위와 점수는 한국어일 때와 같다(고정 시드).
    [스크린샷: 29_main_en.png] [스크린샷: 30_league_en.png]
 3. Main의 물 타일은 "4 cups"처럼 수량에 맞게 표시된다(plurals).
+4. 확인이 끝나면 앱 언어를 다시 **한국어**로 바꾼다(이후 절의 스크린샷은 한국어 기준).
 
 ### 6-2. 다크 모드 (values-night)
 1. 알림창을 내려 빠른 설정의 **Dark theme**를 켜거나, Settings → Display → Dark theme를 켠다.
@@ -162,6 +171,7 @@
    [스크린샷: 31_intro_dark.png] [스크린샷: 32_main_dark.png] [스크린샷: 33_league_dark.png]
 3. 보상 화면의 획득 배지는 금색 테두리 카드(shape)로 표시된다.
    [스크린샷: 34_reward_dark.png]
+4. 확인이 끝나면 Dark theme를 다시 끈다(켜 둔 채 진행해도 동작은 같다).
 
 ### 6-3. 가로 화면 (layout-land)
 에뮬레이터 오른쪽 툴바의 **회전 버튼(⟲/⟳)**으로 화면을 돌린다(시스템의 자동 회전이 꺼져 있으면 화면 하단 내비게이션 바에 나타나는 회전 아이콘을 누른다).
@@ -174,6 +184,7 @@
 
 ### 6-4. 회전해도 상태 유지 (onSaveInstanceState)
 1. 리그 순위에서 **리그 변경 → 하이스텝 리그**로 바꾼 뒤 화면을 회전한다 → 하이스텝 리그가 그대로 표시된다(내 리그로 돌아가지 않음).
+   [스크린샷: 37_league_land_dark.png] (하이스텝 리그로 바꾼 뒤 회전한 화면)
 2. 기록하기에서 **날짜 선택**으로 다른 날을 고르고, 물 섭취량을 바꾸고, 메모를 체크해 글자를 입력한 뒤 회전했다가 다시 세로로 돌린다 → 날짜·입력값·라디오·체크박스·메모가 모두 유지된다.
    [스크린샷: 38_record_after_rotation.png]
 3. 라디오 버튼과 체크박스는 선택되면 글자가 초록으로 바뀐다(color selector). 순위 카드를 길게 누르는 동안 카드 배경이 살짝 어두워진다(drawable selector).
