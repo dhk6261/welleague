@@ -30,8 +30,8 @@
 | for / in, 범위 | util/ScoreCalculator.kt:34, data/DemoDataGenerator.kt:44, :72, data/LeagueRepository.kt:65 | 7일 범위 `a..b`, `downTo`, `LeagueTier.entries` 순회 | 주간 합산·데모 날짜 생성·리그별 로그 | 3·4 |
 | List / Map | data/DemoDataGenerator.kt:18, :29 / data/LeagueRepository.kt:40 | 리그별 걸음 구간 `Map<LeagueTier, IntRange>`, `filter`/`map`/`sortedWith` | 리그별 설정을 키로 찾고, 컬렉션 연산으로 순위 계산 | 3·4 |
 | 기본값·명명된 매개변수 | data/DemoDataGenerator.kt:30, :69 / data/LeagueRepository.kt:32~33, :42 | `seed = DEFAULT_SEED`, `allowSkip = true`, `today = ...` 를 이름 붙여 호출 | 테스트에서는 날짜·시드를 주입하고, 앱에서는 기본값 사용 | 3·4 |
-| val / var | 전 파일 | 모델 필드는 `val`, 바뀌는 건 `records`(MutableList)뿐 | 불변을 기본으로 두어 의도치 않은 변경을 막음 | 3·4 |
-| 문자열 리소스(string-array) | res/values/strings.xml | 합성 사용자 이름·'나'·리그 이름을 리소스로 | 하드코딩 금지 규칙, 이후 values-en 대응 | 9 |
+| val / var | model/Participant.kt:4~7, ui/MainActivity.kt:36, :37, ui/RecordActivity.kt:29 | 모델 필드는 모두 `val`(바뀌는 건 `records` 리스트의 내용뿐). 화면에서 실제로 바뀌는 상태만 `var`(진행 중인 계산 Job, 마지막 뒤로 가기 시각, 선택한 날짜) | 불변을 기본으로 두어 의도치 않은 변경을 막음 | 3·4 |
+| 문자열 리소스(string-array) | res/values/strings.xml:3, :123 | 합성 사용자 이름·'나'·리그 이름을 리소스로 | 하드코딩 금지 규칙, 이후 values-en 대응 | 9 |
 | Log.d 검증 | data/LeagueRepository.kt:37, :66, :69 | 태그 `WL`로 리그별 순위·롤모델 출력 | 화면 없이 1단계 로직을 Logcat으로 확인 | - |
 
 ## 2단계 — 화면 뼈대
@@ -47,7 +47,7 @@
 | inputType | layout/activity_record.xml:72, :88, :151 | 걸음 `number`, 수면 `numberDecimal`, 메모 `textMultiLine` | 입력값에 맞는 키패드를 띄워 잘못된 입력을 원천 차단 | 5 |
 | open class 상속 / override (Activity) | ui/BaseActivity.kt:11, :12, :14, :37 / ui/MainActivity.kt:34 | 공통 부모 `BaseActivity`(edge-to-edge, 툴바, Up 처리). Intro·Main은 `showUpButton`을 false로 override | 5개 화면에 같은 코드를 반복하지 않음 | 3·4 |
 | null 안전성 `?.let ?:` | ui/MainActivity.kt:152~156, ui/BaseActivity.kt:20 | 오늘 기록이 없으면 "—", 툴바 없는 화면(Intro)은 건너뜀 | 기록 누락·선택 인자를 NPE 없이 처리 | 3·4 |
-| FrameLayout | layout/activity_intro.xml:2 | 로고 묶음 `layout_gravity=center`, 하단 버튼 묶음 `layout_gravity=bottom` | 겹쳐 놓고 위치만 지정하면 되는 단순 화면에 가장 가벼운 레이아웃 | 6 |
+| FrameLayout | layout/activity_intro.xml:2 | 로고 묶음 `layout_gravity=center`, 하단 버튼 묶음 `layout_gravity=bottom`. 루트는 FrameLayout을 상속한 `SwipeFrameLayout`(4단계 스와이프) | 겹쳐 놓고 위치만 지정하면 되는 단순 화면에 가장 가벼운 레이아웃 | 6 |
 | gravity / layout_gravity | layout/activity_intro.xml:14~15, :45~46 | 같은 LinearLayout에 `layout_gravity`(부모 안에서 나의 위치)와 `gravity`(내 안에서 자식 정렬)를 함께 씀 | 두 속성의 차이를 한 뷰에서 보여 줌 | 6 |
 | ConstraintLayout | layout/activity_main.xml:2, :28, :91, :103, :190, :200 | 툴바→카드→제목→타일 순으로 위에서 아래로 연결, 버튼 줄은 화면 아래에 고정 | 중첩 없이 위·아래 기준을 동시에 잡음 | 6 |
 | LinearLayout weight | layout/activity_main.xml:109, :132, :154, :209~226, layout/activity_record.xml:109~133 | 타일·버튼·라디오를 `width=0dp, weight=1`로 균등 분할 | 화면 폭과 관계없이 1:1:1 비율 유지 | 6 |
@@ -56,8 +56,8 @@
 | 동적 리스트(LinearLayout addView) | ui/LeagueActivity.kt:47, :53, ui/RewardActivity.kt:47 | `removeAllViews` 후 순위마다 항목 뷰를 inflate해 `addView` | RecyclerView 금지 규칙. 10명 고정이라 재활용 없이도 충분 | 5·6 |
 | setOnClickListener | ui/MainActivity.kt:60~67, ui/IntroActivity.kt:17 | 버튼 클릭 시 화면 이동 | 기본 이벤트 처리 | 7 |
 | startActivity / finish() | ui/MainActivity.kt:62, :67, ui/IntroActivity.kt:23~24 | Main에서 각 화면을 `startActivity`, Intro는 Main을 띄운 뒤 `finish()` | Intro를 백스택에서 빼서 Main에서 뒤로 가기를 누르면 바로 종료 | 11 |
-| styles / colors / dimens(dp·sp) | res/values/styles.xml, colors.xml, dimens.xml | 카드·글자 스타일, 색, 간격(dp)·글자 크기(sp)를 리소스로 | 하드코딩 금지, 다크 모드·글꼴 크기 변경 대응 준비 | 9 |
-| shape drawable | res/drawable/bg_card.xml, bg_card_me.xml | 둥근 모서리 카드, '나' 강조 카드(테두리 강조) | 이미지 없이 XML로 카드 배경 표현 | 9 |
+| styles / colors / dimens(dp·sp) | res/values/styles.xml:7, :12, res/values/colors.xml:3, res/values/dimens.xml:5, :9 | 카드·글자 스타일, 색, 간격(dp)·글자 크기(sp)를 리소스로 | 하드코딩 금지, 다크 모드·글꼴 크기 변경 대응 준비 | 9 |
+| shape drawable | res/drawable/bg_card.xml:2~5, res/drawable/bg_card_me.xml:2~5 | 둥근 모서리 카드, '나' 강조 카드(테두리 강조) | 이미지 없이 XML로 카드 배경 표현 | 9 |
 
 ## 3단계 — 핵심 흐름 (결과 반영·Extra·코루틴)
 
@@ -120,18 +120,18 @@
 
 | 무엇(개념) | 어디(파일:줄) | 어떻게(구현 방식) | 왜(이 기능에 쓴 이유) | 주차 |
 |---|---|---|---|---|
-| strings.xml (기본 = 한국어) | values/strings.xml | 화면 문자열 전부를 리소스로. 이모지·기호 서식처럼 번역하지 않는 값은 `translatable="false"` | 하드코딩 금지 규칙, 언어별 리소스 교체의 기준 | 9 |
-| values-en (영어) | values-en/strings.xml | 기본 문자열과 같은 이름으로 영어 문자열 전부 + 합성 사용자 영어 이름 29개 | 기기 언어가 영어면 자동으로 영어 화면. 서식 지정자(`%1$d` 등)는 두 언어가 같도록 검사함 | 9 |
+| strings.xml (기본 = 한국어) | values/strings.xml:2, :3 | 화면 문자열 전부를 리소스로. 이모지·기호 서식처럼 번역하지 않는 값은 `translatable="false"` | 하드코딩 금지 규칙, 언어별 리소스 교체의 기준 | 9 |
+| values-en (영어) | values-en/strings.xml:2, :26, :111 | 기본 문자열과 같은 이름으로 영어 문자열 전부 + 합성 사용자 영어 이름 29개 | 기기 언어가 영어면 자동으로 영어 화면. 서식 지정자(`%1$d` 등)는 두 언어가 같도록 검사함 | 9 |
 | plurals | values/strings.xml(`stat_water_value`), values-en/strings.xml, ui/MainActivity.kt:155 | 한국어는 `other` 하나, 영어는 `one`("1 cup")/`other`("4 cups"). `getQuantityString` | 영어는 수에 따라 단어가 바뀜. 한국어는 바뀌지 않아 하나로 충분 | 9 |
 | 앱별 언어 설정 | xml/locales_config.xml, AndroidManifest.xml:16, :20 | `localeConfig`로 ko·en 선언 → Android 13+ 설정의 "앱 언어"에서 앱만 언어 변경 | 시스템 언어(에뮬레이터 기본 영어)를 바꾸지 않고 한국어로 시연 가능 | 9 |
-| values-night (다크 모드) | values-night/colors.xml | 같은 색 이름을 어두운 배경·밝은 글자용 값으로 재정의. 테마는 `DayNight`라 시스템 설정을 따름 | 레이아웃·코드는 `@color/이름`만 쓰므로 색 리소스만 바꿔 전 화면이 다크 모드 대응 | 9 |
+| values-night (다크 모드) | values-night/colors.xml:3, :8 (values/colors.xml:3, :8과 같은 이름) | 같은 색 이름을 어두운 배경·밝은 글자용 값으로 재정의. 테마는 `DayNight`라 시스템 설정을 따름 | 레이아웃·코드는 `@color/이름`만 쓰므로 색 리소스만 바꿔 전 화면이 다크 모드 대응 | 9 |
 | 화면 전용 색 분리 | values/colors.xml, values-night/colors.xml (`wl_intro_bg` 등), layout/activity_intro.xml:7 | Intro 배경은 primary 대신 전용 색. 다크에서는 짙은 초록 | 다크 모드의 primary(밝은 초록)를 배경으로 쓰면 오히려 화면이 밝아지고 상태 표시줄 아이콘이 안 보였음(실측 후 수정) | 9 |
-| layout-land (League) | layout-land/activity_league.xml | 왼쪽 리그 정보·버튼, 오른쪽 순위 목록(weight 2:3). id·뷰 타입은 세로와 동일 | 가로에서 세로 배치를 그대로 쓰면 목록이 3개 정도만 보임. ViewBinding 클래스를 공유하려면 id·타입이 같아야 함 | 9 |
+| layout-land (League) | layout-land/activity_league.xml:24, :62 | 왼쪽 리그 정보·버튼, 오른쪽 순위 목록(weight 2:3). id·뷰 타입은 세로와 동일 | 가로에서 세로 배치를 그대로 쓰면 목록이 3개 정도만 보임. ViewBinding 클래스를 공유하려면 id·타입이 같아야 함 | 9 |
 | layout-land (Main) | layout-land/activity_main.xml:20, :30, :194 | `Guideline`(62%)으로 왼쪽 스크롤 요약·오른쪽 세로 버튼 줄 | 세로 배치는 가로에서 버튼이 타일 위에 겹쳤음(실측). ConstraintLayout Guideline으로 비율 분할 | 6, 9 |
 | layout-land (Intro) + layout_gravity 조합 | layout-land/activity_intro.xml:14, :46 | FrameLayout 안에서 로고 묶음 `center_vertical\|start`, 버튼 묶음 `center_vertical\|end` | 세로의 `center`/`bottom` 배치는 가로에서 겹쳤음(실측). 같은 FrameLayout에 layout_gravity만 바꿔 좌우 배치 | 6, 9 |
 | color selector | color/selector_choice_text.xml, values/styles.xml:34, layout/activity_record.xml:105~138 | `state_checked`면 primary, 아니면 보조 글자색. 라디오 4개·체크박스에 `WL.Choice` 스타일로 적용 | 선택된 물 섭취량·메모 여부가 글자색으로도 드러남 | 9 |
 | drawable selector | drawable/selector_standing_card.xml, drawable/selector_standing_card_me.xml, layout/item_standing.xml:5, ui/LeagueActivity.kt:85 | `state_pressed`면 눌린 카드 shape, 아니면 기본 카드 | 길게 누르기(상세 보기) 중에 카드가 눌렸다는 피드백 | 9 |
 | shape drawable (카드·배지) | drawable/bg_card.xml, bg_card_me.xml, bg_card_pressed.xml, bg_badge_earned.xml, bg_chip_role_model.xml, ui/RewardActivity.kt:39, layout/item_standing.xml:56 | 둥근 모서리·테두리·배경색을 XML로. 획득 배지는 금색 테두리, 롤모델 표시는 둥근 칩 | 이미지 없이 해상도와 무관하게 선명. 다크 모드 색도 자동 적용 | 9 |
-| dp / sp | values/dimens.xml | 간격·모서리·테두리 두께는 dp, 글자는 sp. shape의 테두리 두께도 `@dimen/stroke_thin/thick`로 | dp는 화면 밀도와 무관한 물리 크기, sp는 사용자 글꼴 크기 설정까지 반영 | 9 |
+| dp / sp | values/dimens.xml:5, :9, :16, :20 | 간격·모서리·테두리 두께는 dp, 글자는 sp. shape의 테두리 두께도 `@dimen/stroke_thin/thick`로 | dp는 화면 밀도와 무관한 물리 크기, sp는 사용자 글꼴 크기 설정까지 반영 | 9 |
 | onSaveInstanceState (Record) | ui/RecordActivity.kt:37~38, :55~58, :173 | DatePicker로 고른 날짜(epochDay)를 Bundle에 저장, `onCreate`에서 Extra보다 먼저 복원 | 회전하면 Activity가 다시 만들어져 Extra의 원래 날짜로 돌아가는 문제 방지. 입력칸·라디오·체크박스는 id가 있어 시스템이 자동 저장 | 11 |
 | onSaveInstanceState (League) | ui/LeagueActivity.kt:31, :39~42, :115 | 다이얼로그로 바꾼 리그 이름을 저장·복원 | 회전 후 다시 "내 리그"로 돌아가지 않게 함(실측: 하이스텝 유지) | 11 |
