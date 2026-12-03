@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-
     <color name="wl_primary">#FF2E7D5B</color>
-    <color name="wl_primary_dark">#FF1B5E40</color>
     <color name="wl_on_primary">#FFFFFFFF</color>
-    <color name="wl_on_primary_muted">#CCFFFFFF</color>
+    <color name="wl_intro_bg">#FF2E7D5B</color>
+    <color name="wl_on_intro">#FFFFFFFF</color>
+    <color name="wl_on_intro_muted">#CCFFFFFF</color>
     <color name="wl_background">#FFF4F7F5</color>
     <color name="wl_card">#FFFFFFFF</color>
     <color name="wl_card_me">#FFE1F2E8</color>
@@ -16,4 +14,8 @@
     <color name="wl_up">#FF2E7D32</color>
     <color name="wl_down">#FFC62828</color>
     <color name="wl_divider">#FFDDE3DF</color>
+    <color name="wl_card_pressed">#FFE8EEEA</color>
+    <color name="wl_card_me_pressed">#FFCDE8D8</color>
+    <color name="wl_badge_earned_bg">#FFFFF8E1</color>
+    <color name="wl_chip_bg">#FFFFF3CD</color>
 </resources>

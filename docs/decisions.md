@@ -53,6 +53,18 @@
 | 전원 연결 리시버 | Main에서만 `onStart` 등록 / `onStop` 해제, Toast | 매니페스트 등록 / `onCreate`~`onDestroy` | API 26+에서 `ACTION_POWER_CONNECTED`는 매니페스트로 받을 수 없음. 안내는 화면을 볼 때만 의미가 있으므로 화면이 보이는 구간(onStart~onStop)에 맞춤. onDestroy에서 해제하면 백그라운드에서도 Toast가 뜸 | 12 |
 | 동적 리시버 등록 플래그 | `ContextCompat.registerReceiver(..., RECEIVER_NOT_EXPORTED)` | 플래그 없이 `registerReceiver` | API 34+를 타깃으로 하면 앱이 보내는 방송을 받는 동적 리시버는 공개 여부 플래그가 필수(시스템 방송만 받으면 면제). 이 리시버는 시스템 방송만 받지만 "다른 앱 방송은 받지 않는다"를 명시하려고 NOT_EXPORTED를 지정. 시스템 방송은 NOT_EXPORTED여도 수신됨 | 12 |
 | BOOT_COMPLETED 리시버 동작 | 순위 계산 없이 "리그 순위를 확인해 보세요" 알림만 | 부팅 시 순위를 계산해 알림에 표시 | 리시버는 메인 스레드에서 짧게 끝나야 하고(포그라운드 방송 기준 10초를 넘기면 ANR), 이 앱의 코루틴 규칙(lifecycleScope + Default)은 생명주기가 없는 리시버에서 쓸 수 없음. 계산은 앱을 열었을 때 코루틴으로 | 12 |
+| 기본 언어 | 기본 `values` = 한국어, `values-en` = 영어 + `localeConfig` | 기본 영어 + `values-ko` | 과제 요건(values-en)과 한국어 사용자 기준. 에뮬레이터 기본 언어가 영어라 앱이 영어로 뜰 수 있으므로, 앱별 언어 설정으로 한국어 전환이 가능하게 하고 시연 가이드에 안내 | 9 |
+| 합성 사용자 이름 언어 | 언어별 이름 목록(한국어 29 / 영어 29) | 한 언어로 고정 | 화면 언어와 이름이 어울리게. 시드가 같아 순위·점수는 언어와 무관하게 동일(실측) | 9 |
+| 번역하지 않는 문자열 | `translatable="false"`(이모지·▲▼ 서식·구분자·앱 이름) | 언어마다 복사 | 값이 같은 리소스를 두 벌 관리하지 않음. lint `MissingTranslation` 방지 | 9 |
+| 영어 수량 표현 | 물 잔 수는 plurals, 기록 일수는 "recorded N of 7 days"로 문장 변경, 나머지는 경고 무시 | 전부 plurals | 실제 문법 오류("1 cups")가 나는 곳만 plurals. 숫자와 상관없이 맞는 문장은 그대로 | 9 |
+| 다크 모드 방식 | DayNight 테마 + `values-night/colors.xml`로 같은 이름 색 재정의 | 코드에서 테마 분기 / 레이아웃 복제 | 레이아웃·코드 수정 없이 색 리소스만으로 전 화면 대응 | 9 |
+| 다크 모드 primary | 밝은 초록(#6FCF97) + 어두운 글자(onPrimary) | 라이트와 같은 진한 초록 | 어두운 배경에서 진한 초록은 대비가 부족. Material 다크 팔레트 관례(밝은 톤 primary) | 9 |
+| Intro 색 분리 | `wl_intro_bg`/`wl_on_intro` 전용 색 | primary 재사용 | 다크 모드에서 primary가 밝아져 Intro 전체가 밝아지고 상태 표시줄 아이콘이 안 보이는 문제를 실측 후 분리 | 9 |
+| 가로 레이아웃 대상 | League, Main, Intro (Record·Reward는 공통) | League만 | 과제 요건은 League. 실측 결과 Main·Intro는 가로에서 겹침이 생겨 추가. Record·Reward는 ScrollView라 그대로 동작 | 9 |
+| League 가로 구성 | 정보 패널(2) : 순위 목록(3) | 목록만 넓게 | 세로 공간이 좁아 헤더가 목록을 밀어내지 않게 옆으로 뺌. 중첩 weight 경고는 항목 10개라 성능 영향이 없어 이유를 적고 무시 | 6, 9 |
+| 셀렉터 적용 위치 | 라디오·체크박스 글자색(color selector), 순위 카드 눌림(drawable selector) | 버튼 색 | Material 버튼은 이미 눌림 효과(ripple)가 있음. 셀렉터가 없으면 상태 변화가 드러나지 않던 곳에 적용 | 9 |
+| 회전 시 저장할 상태 | Record의 선택 날짜, League의 선택 리그 | 전부 수동 저장 / ViewModel | 입력칸·라디오·체크박스는 id만 있으면 시스템이 자동 저장. 자동 저장되지 않는 Activity의 필드만 Bundle에 저장. ViewModel은 수업 범위 밖 | 11 |
+| 회전 시 다이얼로그 | 회전하면 닫힘(다시 열면 됨) | DialogFragment로 유지 | Fragment 사용 금지 규칙. 다이얼로그는 짧은 상호작용이라 영향이 작음 | - |
 
 ## 비슷한 개념 비교
 
@@ -135,3 +147,5 @@ Tudor-Locke & Bassett(2004) 단계: sedentary <5,000 → low active 5,000 → so
 | onKeyDown / onKeyUp / onKeyLongPress vs OnBackPressedCallback | 뒤로 가기는 `OnBackPressedCallback` | `onKeyDown`은 키를 누르는 순간, `onKeyUp`은 뗀 순간, `onKeyLongPress`는 길게 누를 때(`onKeyDown`에서 `event.startTracking()` 필요) 호출되는 **물리 키 이벤트**. 하지만 제스처 내비게이션에는 물리 키가 없고, targetSdk 36 이상에서는 예측형 뒤로 가기 때문에 `KEYCODE_BACK`이 앱에 전달되지 않음. 뒤로 가기는 버튼·제스처·툴바 ←를 모두 같은 경로로 받는 `OnBackPressedCallback`이 맞음. 키 이벤트는 볼륨 키나 하드웨어 키보드처럼 실제 키 입력을 다룰 때 쓰는 것 |
 | Toast vs Notification | 화면을 보고 있을 때(저장 결과, 충전 시작, 두 번 눌러 종료) → Toast. 앱 밖에서도 알아야 할 때(부팅 후 리그 소식, 목표 달성) → Notification | Toast는 **앱 화면 위에 잠깐 떴다 사라지는** 가벼운 안내로 기록이 남지 않고 권한도 필요 없음. Notification은 **상태 표시줄·알림창에 남아** 나중에도 볼 수 있고, 누르면 화면을 여는 PendingIntent를 담을 수 있으며 33+는 권한이 필요. 그래서 알림 권한이 없을 때는 목표 달성을 Toast로 대신 보여 줌 |
 | 정적 리시버 vs 동적 리시버 | BOOT_COMPLETED·GOAL_ACHIEVED → 정적(매니페스트), ACTION_POWER_CONNECTED → 동적(코드) | 정적 리시버는 **앱이 실행 중이 아니어도** 시스템이 프로세스를 띄워 전달(부팅 알림에 필수). 동적 리시버는 **등록한 컴포넌트가 살아 있는 동안만** 받음. API 26+부터 대부분의 암시적 방송(전원 연결 포함)은 정적 리시버로 받을 수 없어 동적 등록이 필수이며, BOOT_COMPLETED는 예외 목록에 있어 정적 등록 가능 |
+| dp vs sp | 간격·크기 → dp, 글자 → sp | 둘 다 화면 밀도와 무관한 단위지만, sp는 사용자가 설정에서 키운 **글꼴 크기**까지 반영함. 글자를 dp로 쓰면 큰 글꼴 설정이 무시되어 접근성이 떨어지고, 간격을 sp로 쓰면 글꼴 설정에 따라 레이아웃이 깨짐 |
+| color selector vs drawable selector | 라디오 글자색 → `res/color/`, 카드 배경 → `res/drawable/` | color selector는 **색 하나**를 상태별로 고르고(textColor, tint 등 색 속성에 사용), drawable selector는 **그림(shape 등)**을 상태별로 고름(background 등). 카드는 모양·테두리까지 바뀌어야 해서 drawable |

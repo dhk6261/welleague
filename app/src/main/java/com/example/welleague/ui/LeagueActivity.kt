@@ -28,11 +28,17 @@ class LeagueActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         setupScreen(binding.root, binding.toolbar.root)
-        val tier = intent.getStringExtra(EXTRA_TIER)
+        val tierName = savedInstanceState?.getString(STATE_TIER) ?: intent.getStringExtra(EXTRA_TIER)
+        val tier = tierName
             ?.let { name -> LeagueTier.entries.find { it.name == name } }
             ?: LeagueRepository.me.tier
         binding.btnChangeLeague.setOnClickListener { showLeagueChooser() }
         render(tier)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_TIER, currentTier.name)
     }
 
     private fun render(tier: LeagueTier) {
@@ -76,7 +82,7 @@ class LeagueActivity : BaseActivity() {
         row.tvDiff.setTextColor(ContextCompat.getColor(this, diffColor))
         row.tvRoleModel.visibility = if (s.isPositiveDeviant) View.VISIBLE else View.GONE
         if (s.participant.isMe) {
-            row.root.setBackgroundResource(R.drawable.bg_card_me)
+            row.root.setBackgroundResource(R.drawable.selector_standing_card_me)
             row.tvName.setTypeface(row.tvName.typeface, Typeface.BOLD)
         }
         row.root.setOnLongClickListener {
@@ -106,5 +112,6 @@ class LeagueActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_TIER = "com.example.welleague.extra.TIER"
+        private const val STATE_TIER = "state_tier"
     }
 }

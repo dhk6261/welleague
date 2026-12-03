@@ -151,7 +151,9 @@ class MainActivity : BaseActivity() {
         val empty = getString(R.string.empty_value)
         binding.tvTodaySteps.text = today?.let { getString(R.string.stat_steps_value, it.steps) } ?: empty
         binding.tvTodaySleep.text = today?.let { getString(R.string.stat_sleep_value, it.sleepHours) } ?: empty
-        binding.tvTodayWater.text = today?.let { getString(R.string.stat_water_value, it.waterCups) } ?: empty
+        binding.tvTodayWater.text = today?.let {
+            resources.getQuantityString(R.plurals.stat_water_value, it.waterCups, it.waterCups)
+        } ?: empty
     }
 
     private fun requestNotificationPermission() {

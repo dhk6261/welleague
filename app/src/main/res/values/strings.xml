@@ -1,14 +1,14 @@
 <resources>
-    <string name="app_name">WellLeague</string>
+    <string name="app_name" translatable="false">WellLeague</string>
     <string name="me_name">나</string>
 
-    <string name="title_main">WellLeague</string>
+    <string name="title_main" translatable="false">WellLeague</string>
     <string name="title_record">기록하기</string>
     <string name="title_league">리그 순위</string>
     <string name="title_reward">보상</string>
-    <string name="empty_value">—</string>
+    <string name="empty_value" translatable="false">—</string>
 
-    <string name="intro_logo">🏃</string>
+    <string name="intro_logo" translatable="false">🏃</string>
     <string name="intro_tagline">비슷한 사람끼리, 어제보다 나은 나</string>
     <string name="intro_start">시작하기</string>
     <string name="demo_notice">데모 사용자 \'나\' 1명 · 다른 참가자는 비교용 합성 데이터</string>
@@ -26,7 +26,10 @@
     <string name="stat_water_label">물</string>
     <string name="stat_steps_value">%,d보</string>
     <string name="stat_sleep_value">%.1f시간</string>
-    <string name="stat_water_value">%d잔</string>
+
+    <plurals name="stat_water_value">
+        <item quantity="other">%d잔</item>
+    </plurals>
 
     <string name="record_date_label">기록 날짜</string>
     <string name="record_pick_date">날짜 선택</string>
@@ -45,27 +48,27 @@
     <string name="record_save">저장</string>
 
     <string name="league_desc">이번 주(최근 7일) 점수 순위 · 롤모델은 지난주 대비 상승폭 1위</string>
-    <string name="league_rank_format">%d</string>
+    <string name="league_rank_format" translatable="false">%d</string>
     <string name="league_score_format">%.1f점</string>
-    <string name="league_diff_up">▲ %.1f</string>
-    <string name="league_diff_down">▼ %.1f</string>
-    <string name="league_diff_same">− 0.0</string>
+    <string name="league_diff_up" translatable="false">▲ %.1f</string>
+    <string name="league_diff_down" translatable="false">▼ %.1f</string>
+    <string name="league_diff_same" translatable="false">− 0.0</string>
     <string name="league_role_model">⭐ 롤모델</string>
 
     <string name="reward_header">배지 컬렉션</string>
     <string name="reward_footer_format">%1$d / %2$d개 획득</string>
     <string name="badge_earned">획득</string>
     <string name="badge_locked">미획득</string>
-    <string name="badge_first_record_emoji">📝</string>
+    <string name="badge_first_record_emoji" translatable="false">📝</string>
     <string name="badge_first_record_title">첫 기록</string>
     <string name="badge_first_record_desc">직접 기록을 1회 저장</string>
-    <string name="badge_step_goal_emoji">🎯</string>
+    <string name="badge_step_goal_emoji" translatable="false">🎯</string>
     <string name="badge_step_goal_title">목표 달성</string>
     <string name="badge_step_goal_desc">하루 걸음이 리그 목표 이상</string>
-    <string name="badge_top3_emoji">🏅</string>
+    <string name="badge_top3_emoji" translatable="false">🏅</string>
     <string name="badge_top3_title">상위권</string>
     <string name="badge_top3_desc">리그 순위 3위 이내</string>
-    <string name="badge_role_model_emoji">⭐</string>
+    <string name="badge_role_model_emoji" translatable="false">⭐</string>
     <string name="badge_role_model_title">롤모델</string>
     <string name="badge_role_model_desc">리그 상승폭 1위로 선정</string>
 
@@ -77,7 +80,7 @@
     <string name="toast_record_saved">%s 기록을 저장했어요</string>
     <string name="toast_record_updated">%s 기록을 수정했어요</string>
     <string name="toast_new_badges">새 배지 획득: %s</string>
-    <string name="badge_separator">, </string>
+    <string name="badge_separator" translatable="false">, </string>
 
     <string name="intro_swipe_hint">← 왼쪽으로 밀어도 시작해요</string>
     <string name="main_back_to_exit">뒤로 버튼을 한 번 더 누르면 종료돼요</string>

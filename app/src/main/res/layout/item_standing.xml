@@ -2,6 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/WL.Card"
+    android:background="@drawable/selector_standing_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/space_s">
@@ -51,6 +52,10 @@
         android:layout_height="wrap_content"
         android:layout_alignStart="@id/tv_name"
         android:layout_below="@id/tv_name"
+        android:layout_marginTop="@dimen/space_xs"
+        android:background="@drawable/bg_chip_role_model"
+        android:paddingHorizontal="@dimen/chip_padding_h"
+        android:paddingVertical="@dimen/chip_padding_v"
         android:text="@string/league_role_model"
         android:textColor="@color/wl_accent"
         android:textSize="@dimen/text_caption"

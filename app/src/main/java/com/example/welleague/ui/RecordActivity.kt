@@ -34,7 +34,8 @@ class RecordActivity : BaseActivity() {
         setContentView(binding.root)
         setupScreen(binding.root, binding.toolbar.root)
 
-        epochDay = intent.getLongExtra(EXTRA_EPOCH_DAY, DateUtils.todayEpochDay())
+        epochDay = savedInstanceState?.takeIf { it.containsKey(STATE_EPOCH_DAY) }?.getLong(STATE_EPOCH_DAY)
+            ?: intent.getLongExtra(EXTRA_EPOCH_DAY, DateUtils.todayEpochDay())
         renderDate()
         if (savedInstanceState == null) applyState(stateOf(LeagueRepository.me.recordOn(epochDay)))
 
@@ -49,6 +50,11 @@ class RecordActivity : BaseActivity() {
                 if (hasUnsavedChanges()) confirmLeave() else finish()
             }
         })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_EPOCH_DAY, epochDay)
     }
 
     private fun renderDate() {
@@ -164,6 +170,7 @@ class RecordActivity : BaseActivity() {
         const val EXTRA_SAVED_DAY = "com.example.welleague.extra.SAVED_DAY"
         const val EXTRA_UPDATED = "com.example.welleague.extra.UPDATED"
         private const val MAX_SLEEP_HOURS = 24f
+        private const val STATE_EPOCH_DAY = "state_epoch_day"
 
         private val WATER_CUPS: Map<Int, Int> = mapOf(
             R.id.rb_water_2 to 2,

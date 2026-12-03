@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wl_primary">#FF6FCF97</color>
+    <color name="wl_on_primary">#FF00391F</color>
+    <color name="wl_intro_bg">#FF12301F</color>
+    <color name="wl_on_intro">#FFE3F5EA</color>
+    <color name="wl_on_intro_muted">#B3E3F5EA</color>
+    <color name="wl_background">#FF101412</color>
+    <color name="wl_card">#FF1B211E</color>
+    <color name="wl_card_me">#FF1E3A2B</color>
+    <color name="wl_text_primary">#FFE3E8E5</color>
+    <color name="wl_text_secondary">#FFA5B0AA</color>
+    <color name="wl_accent">#FFFFC940</color>
+    <color name="wl_up">#FF81C784</color>
+    <color name="wl_down">#FFEF9A9A</color>
+    <color name="wl_divider">#FF2E3833</color>
+    <color name="wl_card_pressed">#FF252D29</color>
+    <color name="wl_card_me_pressed">#FF27493A</color>
+    <color name="wl_badge_earned_bg">#FF2E2A1A</color>
+    <color name="wl_chip_bg">#FF3A3218</color>
+</resources>

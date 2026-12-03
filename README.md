@@ -17,6 +17,11 @@
 
 점수 공식과 롤모델 선정 규칙은 [docs/decisions.md](docs/decisions.md)를 참고하세요.
 
+## 언어·화면 모드
+
+- 기본 언어는 한국어, 기기 언어가 영어면 영어(`values-en`)로 표시됩니다. 에뮬레이터가 영어인데 한국어로 보고 싶다면 **Settings → Apps → WellLeague → Language**(또는 System → Languages → App languages)에서 앱만 한국어로 바꿀 수 있습니다(Android 13+).
+- 다크 모드(`values-night`)와 가로 화면(`layout-land`: Intro·Main·League)을 지원합니다.
+
 ## 권한
 
 | 권한 | 종류 | 용도 | 거부 시 |

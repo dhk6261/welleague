@@ -1,0 +1,142 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="me_name">Me</string>
+
+    <string name="title_record">New Record</string>
+    <string name="title_league">League Standings</string>
+    <string name="title_reward">Rewards</string>
+
+    <string name="intro_tagline">Among people like you, a better you than yesterday</string>
+    <string name="intro_start">Get Started</string>
+    <string name="demo_notice">One demo user \'Me\' · other participants are synthetic data for comparison</string>
+
+    <string name="main_today_title">Today</string>
+    <string name="main_league_title">My League</string>
+    <string name="main_rank_format">#%1$d of %2$d</string>
+    <string name="main_score_format">This week %1$.1f pts · %2$+.1f vs last week</string>
+    <string name="main_btn_record">Record</string>
+    <string name="main_btn_league">League</string>
+    <string name="main_btn_reward">Rewards</string>
+
+    <string name="stat_steps_label">Steps</string>
+    <string name="stat_sleep_label">Sleep</string>
+    <string name="stat_water_label">Water</string>
+    <string name="stat_steps_value">%,d</string>
+    <string name="stat_sleep_value">%.1f h</string>
+
+    <plurals name="stat_water_value">
+        <item quantity="one">%d cup</item>
+        <item quantity="other">%d cups</item>
+    </plurals>
+
+    <string name="record_date_label">Date</string>
+    <string name="record_pick_date">Pick date</string>
+    <string name="record_today">Today</string>
+    <string name="record_steps_label">Steps</string>
+    <string name="record_steps_hint">e.g. 7500</string>
+    <string name="record_sleep_label">Sleep (hours)</string>
+    <string name="record_sleep_hint">e.g. 7.5</string>
+    <string name="record_water_label">Water</string>
+    <string name="record_water_2">≤ 2 cups</string>
+    <string name="record_water_4">4 cups</string>
+    <string name="record_water_6">6 cups</string>
+    <string name="record_water_8">8+ cups</string>
+    <string name="record_note_check">Add a note</string>
+    <string name="record_note_hint">One-line note for today</string>
+    <string name="record_save">Save</string>
+
+    <string name="league_desc">This week\'s (last 7 days) ranking · Role model = biggest gain vs last week</string>
+    <string name="league_score_format">%.1f pts</string>
+    <string name="league_role_model">⭐ Role model</string>
+
+    <string name="reward_header">Badge Collection</string>
+    <string name="reward_footer_format" tools:ignore="PluralsCandidate">%1$d / %2$d earned</string>
+    <string name="badge_earned">Earned</string>
+    <string name="badge_locked">Locked</string>
+    <string name="badge_first_record_title">First Record</string>
+    <string name="badge_first_record_desc">Save your own record once</string>
+    <string name="badge_step_goal_title">Goal Reached</string>
+    <string name="badge_step_goal_desc">Daily steps at or above league goal</string>
+    <string name="badge_top3_title">Top 3</string>
+    <string name="badge_top3_desc">Rank 3rd or higher in your league</string>
+    <string name="badge_role_model_title">Role Model</string>
+    <string name="badge_role_model_desc">Biggest gain in your league</string>
+
+    <string name="progress_ranking">Calculating ranking</string>
+    <string name="record_date_today_format">Today · %s</string>
+    <string name="record_error_steps">Enter your steps</string>
+    <string name="record_error_sleep">Enter a number between 0 and 24</string>
+    <string name="record_error_water">Choose how much water you drank</string>
+    <string name="toast_record_saved">Saved record for %s</string>
+    <string name="toast_record_updated">Updated record for %s</string>
+    <string name="toast_new_badges">New badge: %s</string>
+
+    <string name="intro_swipe_hint">← You can also swipe left to start</string>
+    <string name="main_back_to_exit">Press back again to exit</string>
+    <string name="record_date_range_hint">You can pick a day within the last 14 days that count toward your score</string>
+    <string name="record_leave_title">Leave without saving?</string>
+    <string name="record_leave_message">Your changes will be lost.</string>
+    <string name="record_leave_confirm">Leave</string>
+    <string name="record_leave_cancel">Keep editing</string>
+    <string name="league_change">Change</string>
+    <string name="league_choose_title">Choose a league</string>
+    <string name="league_long_press_hint">Long-press a card to see weekly details</string>
+    <string name="detail_title_format">%1$s · #%2$d</string>
+    <string name="detail_message_format" tools:ignore="PluralsCandidate">This week avg (recorded %1$d of 7 days)\nSteps %2$,d · Sleep %3$.1f h · Water %4$.1f cups\n\nLast week avg (recorded %5$d of 7 days)\nSteps %6$,d · Sleep %7$.1f h · Water %8$.1f cups\n\nScore %9$.1f → %10$.1f (%11$+.1f)</string>
+    <string name="detail_role_model_suffix">\n\n⭐ This week\'s league role model. Compare what changed since last week.</string>
+    <string name="dialog_ok">OK</string>
+
+    <string name="main_demo_goal">🎯 Demo: send goal-reached event</string>
+    <string name="power_connected_toast">Charging started. How about tidying up today\'s record?</string>
+    <string name="permission_rationale_title">Allow notifications</string>
+    <string name="permission_rationale_message">We\'ll let you know when you reach your step goal or earn a badge. The app works fine without it.</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permission_later">Not now</string>
+    <string name="permission_denied_toast">Notifications are off. We\'ll show goal updates on screen (Toast) instead.</string>
+    <string name="channel_league_name">League news</string>
+    <string name="channel_league_desc">League ranking and role model updates</string>
+    <string name="channel_goal_name">Goal reached</string>
+    <string name="channel_goal_desc">Step goal and badge alerts</string>
+    <string name="notif_league_title">WellLeague league news</string>
+    <string name="notif_league_boot_text">A new day. Check this week\'s league ranking and role model.</string>
+    <string name="notif_goal_title">🎯 Step goal reached!</string>
+    <string name="notif_goal_text_new" tools:ignore="PluralsCandidate">%1$,d / goal %2$,d steps · You earned the \'Goal Reached\' badge</string>
+    <string name="notif_goal_text_again" tools:ignore="PluralsCandidate">%1$,d / goal %2$,d steps · Goal reached again today</string>
+    <string name="toast_goal_fallback">🎯 Step goal reached! (%1$,d / goal %2$,d)</string>
+
+    <string name="league_warmup">Warm-up League</string>
+    <string name="league_stepup">Step-up League</string>
+    <string name="league_highstep">High-step League</string>
+
+    <!-- Synthetic (fictional) participant names for comparison. Not real users. -->
+    <string-array name="synthetic_names">
+        <item>Liam</item>
+        <item>Olivia</item>
+        <item>Noah</item>
+        <item>Emma</item>
+        <item>Ethan</item>
+        <item>Ava</item>
+        <item>Lucas</item>
+        <item>Mia</item>
+        <item>Mason</item>
+        <item>Sophia</item>
+        <item>Logan</item>
+        <item>Isabella</item>
+        <item>James</item>
+        <item>Amelia</item>
+        <item>Elijah</item>
+        <item>Chloe</item>
+        <item>Henry</item>
+        <item>Grace</item>
+        <item>Owen</item>
+        <item>Lily</item>
+        <item>Ryan</item>
+        <item>Zoe</item>
+        <item>Daniel</item>
+        <item>Nora</item>
+        <item>Jack</item>
+        <item>Ella</item>
+        <item>Leo</item>
+        <item>Hannah</item>
+        <item>Caleb</item>
+    </string-array>
+</resources>

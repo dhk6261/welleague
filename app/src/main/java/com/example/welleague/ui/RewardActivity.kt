@@ -36,6 +36,7 @@ class RewardActivity : BaseActivity() {
             cell.tvBadgeDesc.setText(badge.descRes)
             cell.tvBadgeState.setText(if (earned) R.string.badge_earned else R.string.badge_locked)
             cell.root.alpha = if (earned) 1f else lockedAlpha
+            if (earned) cell.root.setBackgroundResource(R.drawable.bg_badge_earned)
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED),
                 GridLayout.spec(GridLayout.UNDEFINED, 1f)

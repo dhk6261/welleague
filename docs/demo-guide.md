@@ -1,6 +1,6 @@
 # 시연 가이드 (교수님용)
 
-> 단계가 진행되면서 기능별 확인 절차를 추가한다. 현재: 5단계(퍼미션·알림·진동·브로드캐스트)까지.
+> 단계가 진행되면서 기능별 확인 절차를 추가한다. 현재: 6단계(리소스 정리)까지.
 > 스크린샷은 `docs/screenshots/`에 있다.
 
 ## 0. 실행
@@ -8,7 +8,8 @@
 1. Android Studio에서 프로젝트 폴더를 연다. Gradle Sync가 끝날 때까지 기다린다.
 2. 에뮬레이터(Medium Phone, API 36)를 선택하고 **Run ▶**을 누른다.
    [스크린샷: 00_run.png]
-3. Intro에서 시작하면 Main에서 **알림 권한 요청**이 뜬다. 처음 시연은 **Allow(허용)**를 권장한다(거부 시 동작은 5-2절에서 확인).
+3. **언어 확인**: 에뮬레이터 시스템 언어가 영어면 앱도 영어로 표시된다(values-en). 이 가이드의 한국어 화면으로 보려면 **Settings → Apps → (See all apps) → WellLeague → Language → 한국어** 또는 **Settings → System → Languages → App languages → WellLeague**(Android 13+ 앱별 언어)로 바꾼다. 시스템 언어는 바꾸지 않아도 된다. 영어 화면 확인은 6-1절.
+4. Intro에서 시작하면 Main에서 **알림 권한 요청**이 뜬다. 처음 시연은 **Allow(허용)**를 권장한다(거부 시 동작은 5-2절에서 확인).
    [스크린샷: 21_permission_dialog.png]
 
 ## 1. 데모 데이터 확인 (Logcat)
@@ -132,3 +133,33 @@
 3. Logcat: `BOOT_COMPLETED received: league news posted=true`. 앱을 열지 않았는데도 시스템이 이 리시버 때문에 앱 프로세스를 시작한 것이다.
 
 > 부팅 직후 에뮬레이터가 느려 "System UI isn't responding" 창이 뜰 수 있다. **Wait**를 누르면 된다(앱과 무관).
+
+## 6. 리소스 (다국어·다크 모드·가로 화면·상태 저장)
+
+### 6-1. 영어 (values-en)
+1. 앱 언어를 **English**로 두거나(Settings → Apps → WellLeague → Language), 시스템 언어가 영어인 상태에서 실행한다.
+2. 모든 문자열이 영어로 바뀌고 합성 사용자 이름도 영어(James, Chloe…)가 된다. 순위와 점수는 한국어일 때와 같다(고정 시드).
+   [스크린샷: 29_main_en.png] [스크린샷: 30_league_en.png]
+3. Main의 물 타일은 "4 cups"처럼 수량에 맞게 표시된다(plurals).
+
+### 6-2. 다크 모드 (values-night)
+1. 알림창을 내려 빠른 설정의 **Dark theme**를 켜거나, Settings → Display → Dark theme를 켠다.
+2. 앱이 바로 어두운 색으로 바뀐다. Intro는 짙은 초록, 카드·글자·순위 화살표도 어두운 배경에 맞는 색이 된다.
+   [스크린샷: 31_intro_dark.png] [스크린샷: 32_main_dark.png] [스크린샷: 33_league_dark.png]
+3. 보상 화면의 획득 배지는 금색 테두리 카드(shape)로 표시된다.
+   [스크린샷: 34_reward_dark.png]
+
+### 6-3. 가로 화면 (layout-land)
+에뮬레이터 오른쪽 툴바의 **회전 버튼(⟲/⟳)**으로 화면을 돌린다(시스템의 자동 회전이 꺼져 있으면 화면 하단 내비게이션 바에 나타나는 회전 아이콘을 누른다).
+1. **Intro**: 왼쪽에 로고, 오른쪽에 시작 버튼.
+   [스크린샷: 35_intro_land.png]
+2. **Main**: 왼쪽에 요약 카드·오늘의 기록(스크롤 가능), 오른쪽에 버튼 세로 배치.
+   [스크린샷: 36_main_land.png]
+3. **리그 순위**: 왼쪽에 리그 정보·리그 변경 버튼, 오른쪽에 순위 목록.
+   [스크린샷: 37_league_land_dark.png]
+
+### 6-4. 회전해도 상태 유지 (onSaveInstanceState)
+1. 리그 순위에서 **리그 변경 → 하이스텝 리그**로 바꾼 뒤 화면을 회전한다 → 하이스텝 리그가 그대로 표시된다(내 리그로 돌아가지 않음).
+2. 기록하기에서 **날짜 선택**으로 다른 날을 고르고, 물 섭취량을 바꾸고, 메모를 체크해 글자를 입력한 뒤 회전했다가 다시 세로로 돌린다 → 날짜·입력값·라디오·체크박스·메모가 모두 유지된다.
+   [스크린샷: 38_record_after_rotation.png]
+3. 라디오 버튼과 체크박스는 선택되면 글자가 초록으로 바뀐다(color selector). 순위 카드를 길게 누르는 동안 카드 배경이 살짝 어두워진다(drawable selector).
