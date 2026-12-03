@@ -3,6 +3,19 @@
 > 경로 기준: `app/src/main/java/com/example/welleague/` (아래 표에서는 생략)
 > 줄 번호는 최종 제출 커밋 기준이며, 모든 참조(약 200개)를 실제 코드 줄과 대조해 확인했다.
 
+## 주차별 색인
+
+| 주차 | 수업 개념 | 이 문서의 위치 |
+|---|---|---|
+| 3·4 | val/var, lateinit, by lazy, when, for/in, List/Map, null 안전성, data class, open class/override, object, companion object, 기본값·명명된 매개변수 | 1단계 전체, 2단계(lateinit·by lazy·BaseActivity), 3단계(Map·`?:`), 4단계(data class 비교·함수 타입) |
+| 5 | ViewBinding, visibility(VISIBLE/INVISIBLE/GONE), inputType | 2단계(ViewBinding·GONE·inputType), 3단계(INVISIBLE) |
+| 6 | LinearLayout(weight, gravity/layout_gravity), RelativeLayout, FrameLayout, GridLayout(columnSpan), ConstraintLayout | 2단계, 6단계(layout-land) |
+| 7 | onTouchEvent 스와이프(x/rawX), OnBackPressedCallback, setOnClickListener/LongClickListener | 2단계(Click), 4단계 |
+| 9 | strings/colors/styles, values-en, values-night, layout-land, color selector, shape, dp/sp | 2단계(styles·shape), 6단계 |
+| 10 | Toast, AlertDialog, setSingleChoiceItems, DatePickerDialog, 퍼미션, 알림, 진동 | 3단계(Toast), 4단계(다이얼로그), 5단계 |
+| 11 | putExtra/getXxxExtra, ActivityResultLauncher, finish(), onSaveInstanceState, 코루틴 | 2단계(finish), 3단계, 6단계(onSaveInstanceState) |
+| 12 | 브로드캐스트(정적 BOOT_COMPLETED, 동적 ACTION_POWER_CONNECTED, 커스텀 GOAL_ACHIEVED) | 5단계 |
+
 ## 1단계 — 데이터 계층
 
 | 무엇(개념) | 어디(파일:줄) | 어떻게(구현 방식) | 왜(이 기능에 쓴 이유) | 주차 |
@@ -19,7 +32,7 @@
 | 기본값·명명된 매개변수 | data/DemoDataGenerator.kt:30, :69 / data/LeagueRepository.kt:32~33, :42 | `seed = DEFAULT_SEED`, `allowSkip = true`, `today = ...` 를 이름 붙여 호출 | 테스트에서는 날짜·시드를 주입하고, 앱에서는 기본값 사용 | 3·4 |
 | val / var | 전 파일 | 모델 필드는 `val`, 바뀌는 건 `records`(MutableList)뿐 | 불변을 기본으로 두어 의도치 않은 변경을 막음 | 3·4 |
 | 문자열 리소스(string-array) | res/values/strings.xml | 합성 사용자 이름·'나'·리그 이름을 리소스로 | 하드코딩 금지 규칙, 이후 values-en 대응 | 9 |
-| Log.d 검증 | data/LeagueRepository.kt:37, :66, :69 | 태그 `WL`로 리그별 순위·롤모델 출력 | 화면 없이 1단계 로직을 Logcat으로 확인 | 1단계 |
+| Log.d 검증 | data/LeagueRepository.kt:37, :66, :69 | 태그 `WL`로 리그별 순위·롤모델 출력 | 화면 없이 1단계 로직을 Logcat으로 확인 | - |
 
 ## 2단계 — 화면 뼈대
 

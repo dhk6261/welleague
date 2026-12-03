@@ -1,24 +1,45 @@
 # 설계 결정 기록
 
+> 1장은 단계별 설계 결정, 2~5장은 점수·리그·순위·긍정 이탈자 규칙의 수식과 근거, 6장은 비슷한 개념의 비교 근거다.
+
+## 1. 설계 결정
+
+### 프로젝트 설정
+
 | 결정 | 선택 | 대안 | 고른 이유 | 주차 |
 |---|---|---|---|---|
 | compileSdk / targetSdk | 37 (템플릿 기본값 유지) | 35로 낮춤 | 35로 낮추면 core-ktx 1.19 등 템플릿 의존성을 함께 낮춰야 해 빌드가 깨질 위험이 큼. minSdk 24는 유지하고 상위 API는 SDK_INT 분기로 처리 | - |
 | lifecycle-runtime-ktx 버전 | 2.10.0 (stable) | 최신 alpha/beta | 과제 규칙상 stable만 허용. activity-ktx 1.13.0이 이미 같은 버전을 끌어와 충돌 없음 | 11 |
 | gradlew 줄바꿈 | `.gitattributes`로 LF 고정 | 설정 없음 | Windows의 autocrlf로 CRLF가 되면 macOS/Linux에서 `./gradlew` 실행 불가 | - |
+
+### 1단계 — 데이터 계층
+
+| 결정 | 선택 | 대안 | 고른 이유 | 주차 |
+|---|---|---|---|---|
 | 날짜 표현 | epochDay(Long, 로컬 자정 기준) | `java.time.LocalDate` | minSdk 24에서 java.time은 API 26+ 또는 desugaring 필요. Calendar로 계산한 정수 하나면 비교·범위 연산이 단순 | 3·4 |
 | 주(week) 정의 | 오늘 포함 최근 7일 = 이번 주, 그 전 7일 = 지난주 (롤링) | 월~일 달력 주 | 데모 데이터가 14일이라 롤링 7일이면 실행 요일과 상관없이 항상 두 주가 꽉 참 | 3·4 |
 | 앱 초기화 위치 | `Application.onCreate`에서 `LeagueRepository.init` | 첫 Activity에서 초기화 | 어떤 진입점(런처, 알림 PendingIntent, BOOT_COMPLETED)에서 프로세스가 떠도 데이터가 먼저 준비됨 | 11 |
 | 저장소 형태 | `class LeagueRepository { companion object { MutableList } }` | `object`, Room | 과제 규칙(companion object 안 MutableList, Room 금지). 계산 로직은 상태 없는 `object`로 분리해 테스트 가능하게 함 | 3·4 |
 | 합성 데이터 | 고정 시드(2026) `Random`으로 생성 | 매번 랜덤 / 하드코딩 표 | 시연할 때마다 같은 순위가 나와 시연 가이드와 화면이 일치. 표로 하드코딩하면 420개 기록이 코드에 들어감 | 3·4 |
+
+### 2단계 — 화면 뼈대
+
+| 결정 | 선택 | 대안 | 고른 이유 | 주차 |
+|---|---|---|---|---|
 | 앱 바 구현 | NoActionBar 테마 + 레이아웃마다 `MaterialToolbar` + `enableEdgeToEdge()` | 테마 기본 ActionBar | targetSdk 35+에서는 edge-to-edge가 강제되어 콘텐츠가 ActionBar 밑에 깔려 가려지는 문제를 에뮬레이터(API 36)에서 확인함. 툴바를 레이아웃 안에 두고 insets를 직접 처리하면 API 24~37에서 동작이 같음 | 6 |
 | 공통 화면 처리 | `open class BaseActivity` (edge-to-edge, 툴바, insets, Up 버튼) | 화면마다 복붙 | 5개 화면 공통 코드 한곳에 모음. Up 버튼은 `onBackPressedDispatcher`로 보내 4단계 OnBackPressedCallback과 같은 경로를 타게 함 | 3·4, 7 |
-| ViewBinding 보관 방식 | Intro·Main·Record는 `lateinit var`, League·Reward는 `by lazy` | 한 가지로 통일 | 두 방식 모두 수업 개념이라 비교해 보여 줌. 이후 `onSaveInstanceState`(Record)처럼 `onCreate` 흐름을 직접 다루는 화면은 `lateinit` | 3·4 |
+| ViewBinding 보관 방식 | Intro·Main·Record는 `lateinit var`, League·Reward는 `by lazy` | 한 가지로 통일 | 두 방식 모두 수업 개념이라 화면별로 나눠 비교해 보여 줌. 둘 다 `onCreate` 이후로는 null이 아닌 바인딩을 다룬다는 점은 같고, 차이는 대입 시점을 직접 정하느냐(`lateinit`) 처음 읽을 때 자동으로 정해지느냐(`by lazy`) | 3·4 |
 | Intro 이후 | Main을 띄우고 `finish()` | Intro를 백스택에 남김 | Main에서 뒤로 가기 시 Intro가 다시 나오는 어색한 흐름 방지 | 11 |
 | 리그 순위 리스트 | LinearLayout + 항목 inflate/`addView` | RecyclerView | 과제 규칙상 금지. 리그당 10명 고정이라 뷰 재활용 이점도 없음 | 5·6 |
 | 배지 화면 | GridLayout 2열, 헤더·요약 `columnSpan=2`, 배지 칸은 코드로 추가 | XML에 배지 칸 고정 | 배지 종류(`Badge` enum)가 늘어도 XML 수정 없이 반영 | 6 |
 | 배지 종류 | 첫 기록 / 목표 달성 / 상위권(3위 이내) / 롤모델 | 더 많은 배지 | 핵심 기능(기록·목표·순위·긍정 이탈자)에 하나씩 대응. 지급 로직은 3·5단계 | - |
 | 합성 데이터 표기(UI) | Intro·Main 하단에 "데모 사용자 '나' 1명 · 다른 참가자는 비교용 합성 데이터" | 코드·README에만 표기 | 화면만 보는 사람도 실제 사용자 데이터로 오해하지 않게 함 | - |
 | 순위 목록의 '나' 표시 | 이름 그대로 + 굵게 + 강조 카드 배경 | "나 (나)" 접미사 | 이름이 이미 '나'라 접미사는 중복. 배경·테두리로 충분히 구분됨 | 9 |
+
+### 3단계 — 핵심 흐름
+
+| 결정 | 선택 | 대안 | 고른 이유 | 주차 |
+|---|---|---|---|---|
 | 결과 전달 방식 | ActivityResultLauncher + Extra(저장일, 수정 여부) | Record가 저장 후 그냥 `finish()`, Main은 `onResume`에서만 갱신 | 화면은 `onResume` 갱신만으로도 되지만, "저장했다/수정했다" Toast와 첫 기록 배지는 **저장이 실제로 일어났을 때만** 띄워야 함. 뒤로 가기로 나간 경우(RESULT_CANCELED)와 구분하려면 결과가 필요 | 11 |
 | 순위 계산 스레드 | `lifecycleScope.launch` + `withContext(Dispatchers.Default)` | 메인 스레드에서 바로 계산 / `GlobalScope` | 30명은 순식간이지만, 실서비스에서 리그 인원·기간이 늘면 메인 스레드를 막아 ANR이 남. Default는 CPU 계산용 스레드 풀. `lifecycleScope`는 화면 종료 시 자동 취소되어 GlobalScope처럼 누수가 없음 | 11 |
 | 공유 데이터 보호 | `synchronized(lock)`로 계산과 저장을 감쌈 | 보호 없음 / 매번 깊은 복사 | 순위 계산은 Default 스레드, 저장은 메인 스레드에서 같은 MutableList를 다룸. 데이터가 작아 잠금 시간이 짧고, 복사보다 코드가 단순 | 11 |
@@ -28,6 +49,11 @@
 | 배지 지급 시점 | 첫 기록: 저장 결과를 받을 때 / 상위권·롤모델: 순위 계산이 끝날 때 / 목표 달성: 5단계 GOAL_ACHIEVED 브로드캐스트 | 앱 시작 시 일괄 판정 | 배지는 사용자가 무언가를 해낸 순간에 알려 줘야 의미가 있음. 같은 배지는 한 번만 지급(`award`가 중복이면 false) | - |
 | 상위권 배지 기준 | 리그 3위 이내 | 1위만 | 1위만이면 대부분이 받을 수 없음. 10명 중 상위 30%는 노력하면 닿을 수 있는 목표. 데모에서도 기록 1번으로 4위→2위가 되어 확인 가능 | - |
 | Extra 키 | `"com.example.welleague.extra.XXX"`를 받는 화면의 `companion object`에 `const val`로 | 문자열을 화면마다 직접 입력 | 패키지 이름을 붙여 다른 앱 Extra와 겹치지 않게 하고, 오타를 컴파일 타임에 막음 | 3·4, 11 |
+
+### 4단계 — 이벤트·다이얼로그
+
+| 결정 | 선택 | 대안 | 고른 이유 | 주차 |
+|---|---|---|---|---|
 | 스와이프 위치·방향 | Intro 화면, 왼쪽으로 밀면 시작 | League에서 좌우로 밀어 리그 전환 | League는 세로 스크롤(ScrollView)이 터치를 먼저 가져가 가로 제스처와 충돌함. Intro는 터치를 소비하는 자식이 버튼뿐이라 제스처가 안정적이고, "밀어서 시작"은 익숙한 패턴 | 7 |
 | 스와이프 구현 | FrameLayout을 상속한 `SwipeFrameLayout`에서 `onTouchEvent` override | Activity의 `onTouchEvent` / `GestureDetector` | 터치를 받는 뷰 자체가 손가락을 따라 움직여야 x와 rawX의 차이가 실제로 드러남(아래 비교 참고). 재사용 가능한 뷰로 분리 | 7 |
 | 스와이프 판정 기준 | 왼쪽으로 120dp 이상 | 화면 폭의 비율 / 속도(fling) | dp라 기기 밀도와 무관하게 같은 물리적 거리. 실측: 200px(약 76dp)은 원위치, 700px은 시작 | 7, 9 |
@@ -40,6 +66,11 @@
 | 참가자 상세 | 카드를 길게 누르면 주간 평균 다이얼로그 | 짧게 눌러 새 화면 | 짧은 터치는 스크롤 시작과 겹침. 상세는 가끔 보는 보조 정보라 다이얼로그로 충분 | 7, 10 |
 | 상세에 표시할 평균 | 기록한 날만으로 평균(기록 일수 함께 표시) | 누락일 0으로 평균 | 점수는 꾸준함을 반영하려고 누락일을 0점으로 치지만, 상세는 "실제로 얼마나 걸었나"를 보여 주는 것이 목적. 대신 기록 일수를 함께 보여 줌 | - |
 | 다이얼로그 빌더 | `MaterialAlertDialogBuilder` | `AlertDialog.Builder` | 만들어지는 것은 같은 `AlertDialog`라 사용법이 같음. Material 3 테마의 모양·색과 맞음 | 10 |
+
+### 5단계 — 퍼미션·알림·진동·브로드캐스트
+
+| 결정 | 선택 | 대안 | 고른 이유 | 주차 |
+|---|---|---|---|---|
 | 알림 권한 요청 시점 | Main 첫 진입 시 한 번(프로세스당) | 목표 달성 순간에 요청 / 요청 안 함 | 부팅 알림(BootReceiver)은 앱 화면이 없을 때 발생해 그 순간엔 물어볼 수 없음. 앱의 핵심 보상(배지 알림)과 직결되므로 처음에 요청. 한 번 거부했다면 `shouldShowRequestPermissionRationale`로 이유 다이얼로그를 먼저 보여 줌 | 10 |
 | 권한 거부 시 | Toast로 안내하고 알림 대신 Toast로 목표 달성 표시. 배지는 그대로 지급 | 기능 차단 / 반복 요청 | 과제 요건(거부해도 정상 동작). 알림은 "전달 수단"일 뿐 배지 지급 자체와는 무관 | 10 |
 | 알림 채널 구성 | 리그 소식(DEFAULT) / 목표 달성(HIGH) 2개 | 채널 1개 | 사용자가 종류별로 끌 수 있어야 함(예: 리그 소식은 끄고 목표 달성만 받기). 목표 달성은 즉시 보여 줄 가치가 있어 heads-up(HIGH) | 10 |
@@ -53,6 +84,11 @@
 | 전원 연결 리시버 | Main에서만 `onStart` 등록 / `onStop` 해제, Toast | 매니페스트 등록 / `onCreate`~`onDestroy` | API 26+에서 `ACTION_POWER_CONNECTED`는 매니페스트로 받을 수 없음. 안내는 화면을 볼 때만 의미가 있으므로 화면이 보이는 구간(onStart~onStop)에 맞춤. onDestroy에서 해제하면 백그라운드에서도 Toast가 뜸 | 12 |
 | 동적 리시버 등록 플래그 | `ContextCompat.registerReceiver(..., RECEIVER_NOT_EXPORTED)` | 플래그 없이 `registerReceiver` | API 34+를 타깃으로 하면 앱이 보내는 방송을 받는 동적 리시버는 공개 여부 플래그가 필수(시스템 방송만 받으면 면제). 이 리시버는 시스템 방송만 받지만 "다른 앱 방송은 받지 않는다"를 명시하려고 NOT_EXPORTED를 지정. 시스템 방송은 NOT_EXPORTED여도 수신됨 | 12 |
 | BOOT_COMPLETED 리시버 동작 | 순위 계산 없이 "리그 순위를 확인해 보세요" 알림만 | 부팅 시 순위를 계산해 알림에 표시 | 리시버는 메인 스레드에서 짧게 끝나야 하고(포그라운드 방송 기준 10초를 넘기면 ANR), 이 앱의 코루틴 규칙(lifecycleScope + Default)은 생명주기가 없는 리시버에서 쓸 수 없음. 계산은 앱을 열었을 때 코루틴으로 | 12 |
+
+### 6단계 — 리소스
+
+| 결정 | 선택 | 대안 | 고른 이유 | 주차 |
+|---|---|---|---|---|
 | 기본 언어 | 기본 `values` = 한국어, `values-en` = 영어 + `localeConfig` | 기본 영어 + `values-ko` | 과제 요건(values-en)과 한국어 사용자 기준. 에뮬레이터 기본 언어가 영어라 앱이 영어로 뜰 수 있으므로, 앱별 언어 설정으로 한국어 전환이 가능하게 하고 시연 가이드에 안내 | 9 |
 | 합성 사용자 이름 언어 | 언어별 이름 목록(한국어 29 / 영어 29) | 한 언어로 고정 | 화면 언어와 이름이 어울리게. 시드가 같아 순위·점수는 언어와 무관하게 동일(실측) | 9 |
 | 번역하지 않는 문자열 | `translatable="false"`(이모지·▲▼ 서식·구분자·앱 이름) | 언어마다 복사 | 값이 같은 리소스를 두 벌 관리하지 않음. lint `MissingTranslation` 방지 | 9 |
@@ -66,14 +102,7 @@
 | 회전 시 저장할 상태 | Record의 선택 날짜, League의 선택 리그 | 전부 수동 저장 / ViewModel | 입력칸·라디오·체크박스는 id만 있으면 시스템이 자동 저장. 자동 저장되지 않는 Activity의 필드만 Bundle에 저장. ViewModel은 수업 범위 밖 | 11 |
 | 회전 시 다이얼로그 | 회전하면 닫힘(다시 열면 됨) | DialogFragment로 유지 | Fragment 사용 금지 규칙. 다이얼로그는 짧은 상호작용이라 영향이 작음 | - |
 
-## 비슷한 개념 비교
-
-| 비교 | 이 앱에서의 사용 | 차이와 선택 이유 |
-|---|---|---|
-| gravity vs layout_gravity | Intro의 로고 묶음: `layout_gravity=center` + `gravity=center_horizontal` | `layout_gravity`는 **부모 안에서 나 자신의 위치**(FrameLayout 안 가운데), `gravity`는 **내 안의 자식·글자 정렬**(로고·제목을 가로 가운데로 정렬). 묶음 자체 위치와 그 안의 정렬이 따로 필요해서 둘 다 씀 |
-| INVISIBLE vs GONE | 메모 입력칸, 롤모델 표시 → GONE | INVISIBLE은 안 보여도 자리를 차지하고, GONE은 자리까지 없앰. 메모 칸이 INVISIBLE이면 저장 버튼 위에 빈 공간이 남고, 롤모델 줄이 INVISIBLE이면 모든 항목 높이가 커짐 → GONE. 반대로 Main의 순위 묶음은 계산 중 **INVISIBLE**로 숨김(3단계). 자리를 유지해야 계산 전후로 카드 높이가 바뀌지 않기 때문 |
-| RadioGroup vs CheckBox | 물 섭취량 → RadioGroup, 메모 남기기 → CheckBox | RadioGroup은 **여러 보기 중 정확히 하나**(물은 한 값만 가져야 함), CheckBox는 **각각 독립적인 켜기/끄기**(메모 작성 여부). 물을 정밀하게 세기 어려운 자가입력 특성상 2·4·6·8잔 구간 선택이 숫자 입력보다 빠르고, 만점 기준(8잔)과도 맞음 |
-
+## 2. 점수 공식
 
 하루 점수(0~100):
 
@@ -113,7 +142,7 @@ Tudor-Locke & Bassett(2004) 단계: sedentary <5,000 → low active 5,000 → so
 
 세 리그 모두 같은 규칙 하나로 목표가 정해지므로, 리그마다 따로 숫자를 고른 것이 아니다. 워밍업·스텝업의 목표는 결과적으로 다음 리그의 진입선과도 같다.
 
-## 리그 구간 경계값
+## 3. 리그 구간 경계값
 
 `LeagueTier.fromAverageSteps(최근 14일 평균 걸음)`:
 
@@ -126,14 +155,14 @@ Tudor-Locke & Bassett(2004) 단계: sedentary <5,000 → low active 5,000 → so
 - 리그 배정은 데모 데이터 생성 시 한 번 정하고 고정한다(시즌제). 기록을 입력할 때마다 리그가 바뀌면 리그당 10명 구성이 깨지고 순위 비교 대상이 흔들리기 때문.
 - 합성 사용자의 기준 걸음은 구간 가장자리에서 떨어진 값(3,000~4,500 / 6,000~9,000 / 11,000~14,000)에서 뽑아, 일별 변동(±15%)과 추세가 있어도 14일 평균이 배정 리그를 벗어나지 않게 했다(`DemoDataGeneratorTest`로 검증).
 
-## 순위 및 동점 처리
+## 4. 순위 및 동점 처리
 
 정렬 순서: ① 이번 주 점수 내림차순 → ② 이번 주 걸음 합 내림차순 → ③ id 오름차순.
 순위는 1부터 빈틈없이 매긴다(공동 순위 없음). 점수가 같으면 측정이 객관적인 걸음으로 가린다.
 
 **id 기준은 "의미 있는 비교"가 아니라 결정성 보장 장치다.** 점수·걸음처럼 의미 있는 기준을 모두 적용한 뒤에도 같으면 더 이상 우열을 가릴 근거가 없다. 이때 정렬 결과가 입력 순서에 따라 달라지지 않도록, 매 실행 같은 결과가 나오게 고정하는 마지막 기준으로 id를 쓴다. 이 덕분에 시연 화면·시연 가이드·단위 테스트가 항상 일치한다. 긍정 이탈자 선정의 마지막 id 기준도 같은 목적이다.
 
-## 긍정 이탈자(롤모델) 선정
+## 5. 긍정 이탈자(롤모델) 선정
 
 `상승폭 = round1(이번 주 점수 − 지난주 점수)`
 
@@ -141,11 +170,21 @@ Tudor-Locke & Bassett(2004) 단계: sedentary <5,000 → low active 5,000 → so
 - 동점이면 ① 지난주 점수가 **낮은** 사람(더 낮은 출발점에서 같은 폭을 올림 = 상대 개선율이 더 큼) → ② id 오름차순(결정성 보장 장치, 위 "순위 및 동점 처리" 참고).
 - 순위 1위와 다른 사람이 될 수 있다. 긍정 이탈(positive deviance)은 같은 조건의 집단 안에서 남다르게 좋아진 사례를 찾아 배우자는 개념이므로, "가장 잘하는 사람"이 아니라 "가장 많이 좋아진 사람"을 고른다.
 - 상승폭은 반올림한 점수끼리 비교한다. 부동소수점 오차(예: 0.30000000004)로 동점이 깨지는 것을 막기 위함.
-| startActivity vs ActivityResultLauncher | League·Reward → `startActivity`, Record → `ActivityResultLauncher` | `startActivity`는 **보내기만** 하고 결과를 받지 않음(조회 화면). `ActivityResultLauncher`는 실행한 화면의 결과를 **콜백으로 돌려받음**(입력 화면). 예전 `startActivityForResult`/`onActivityResult`는 requestCode로 결과를 구분해야 했고 deprecated됨. 런처는 생성 시점(프로퍼티)에 등록해 두므로 화면이 회전으로 다시 만들어져도 결과를 놓치지 않음 |
-| ActivityResultContract의 역할 | `ActivityResultContracts.StartActivityForResult()` | Contract는 **"무엇을 넣으면(입력 타입) 무엇이 돌아오는지(출력 타입)"를 정한 규약**. `StartActivityForResult`는 입력 `Intent` → 출력 `ActivityResult(resultCode, data)`. 5단계의 `RequestPermission`은 입력 권한 이름(String) → 출력 허용 여부(Boolean). 같은 런처 구조에 Contract만 바꿔 화면 결과·권한 요청을 모두 처리 |
+
+## 6. 비슷한 개념 비교
+
+> 앞 9행은 CLAUDE.md에서 비교 근거를 남기도록 한 8가지다(startActivity/ActivityResultLauncher는 Contract 역할까지 2행). 마지막 2행(dp/sp, color/drawable selector)은 구현 중 함께 정리했다.
+
+| 비교 | 이 앱에서의 사용 | 차이와 선택 이유 |
+|---|---|---|
+| gravity vs layout_gravity | Intro의 로고 묶음: `layout_gravity=center` + `gravity=center_horizontal` | `layout_gravity`는 **부모 안에서 나 자신의 위치**(FrameLayout 안 가운데), `gravity`는 **내 안의 자식·글자 정렬**(로고·제목을 가로 가운데로 정렬). 묶음 자체 위치와 그 안의 정렬이 따로 필요해서 둘 다 씀 |
 | x vs rawX | 스와이프 이동 거리를 `rawX`로 계산 | `x`/`y`는 **이벤트를 받은 뷰의 왼쪽 위 기준** 좌표, `rawX`/`rawY`는 **화면 전체 기준** 좌표. 이 앱은 터치를 받는 뷰가 손가락을 따라 `translationX`로 움직이므로, 손가락이 움직인 만큼 뷰도 움직여 `x`는 거의 그대로임. 실측 로그 `dx(rawX)=-700 dx(x)=0`, `dx(rawX)=-200 dx(x)=-12`. 그래서 이동 거리는 뷰 위치와 무관한 `rawX`로 계산함 |
 | onKeyDown / onKeyUp / onKeyLongPress vs OnBackPressedCallback | 뒤로 가기는 `OnBackPressedCallback` | `onKeyDown`은 키를 누르는 순간, `onKeyUp`은 뗀 순간, `onKeyLongPress`는 길게 누를 때(`onKeyDown`에서 `event.startTracking()` 필요) 호출되는 **물리 키 이벤트**. 하지만 제스처 내비게이션에는 물리 키가 없고, targetSdk 36 이상에서는 예측형 뒤로 가기 때문에 `KEYCODE_BACK`이 앱에 전달되지 않음. 뒤로 가기는 버튼·제스처·툴바 ←를 모두 같은 경로로 받는 `OnBackPressedCallback`이 맞음. 키 이벤트는 볼륨 키나 하드웨어 키보드처럼 실제 키 입력을 다룰 때 쓰는 것 |
 | Toast vs Notification | 화면을 보고 있을 때(저장 결과, 충전 시작, 두 번 눌러 종료) → Toast. 앱 밖에서도 알아야 할 때(부팅 후 리그 소식, 목표 달성) → Notification | Toast는 **앱 화면 위에 잠깐 떴다 사라지는** 가벼운 안내로 기록이 남지 않고 권한도 필요 없음. Notification은 **상태 표시줄·알림창에 남아** 나중에도 볼 수 있고, 누르면 화면을 여는 PendingIntent를 담을 수 있으며 33+는 권한이 필요. 그래서 알림 권한이 없을 때는 목표 달성을 Toast로 대신 보여 줌 |
 | 정적 리시버 vs 동적 리시버 | BOOT_COMPLETED·GOAL_ACHIEVED → 정적(매니페스트), ACTION_POWER_CONNECTED → 동적(코드) | 정적 리시버는 **앱이 실행 중이 아니어도** 시스템이 프로세스를 띄워 전달(부팅 알림에 필수). 동적 리시버는 **등록한 컴포넌트가 살아 있는 동안만** 받음. API 26+부터 대부분의 암시적 방송(전원 연결 포함)은 정적 리시버로 받을 수 없어 동적 등록이 필수이며, BOOT_COMPLETED는 예외 목록에 있어 정적 등록 가능 |
+| INVISIBLE vs GONE | 메모 입력칸, 롤모델 표시 → GONE | INVISIBLE은 안 보여도 자리를 차지하고, GONE은 자리까지 없앰. 메모 칸이 INVISIBLE이면 저장 버튼 위에 빈 공간이 남고, 롤모델 줄이 INVISIBLE이면 모든 항목 높이가 커짐 → GONE. 반대로 Main의 순위 묶음은 계산 중 **INVISIBLE**로 숨김(3단계). 자리를 유지해야 계산 전후로 카드 높이가 바뀌지 않기 때문 |
+| RadioGroup vs CheckBox | 물 섭취량 → RadioGroup, 메모 남기기 → CheckBox | RadioGroup은 **여러 보기 중 정확히 하나**(물은 한 값만 가져야 함), CheckBox는 **각각 독립적인 켜기/끄기**(메모 작성 여부). 물을 정밀하게 세기 어려운 자가입력 특성상 2·4·6·8잔 구간 선택이 숫자 입력보다 빠르고, 만점 기준(8잔)과도 맞음 |
+| startActivity vs ActivityResultLauncher | League·Reward → `startActivity`, Record → `ActivityResultLauncher` | `startActivity`는 **보내기만** 하고 결과를 받지 않음(조회 화면). `ActivityResultLauncher`는 실행한 화면의 결과를 **콜백으로 돌려받음**(입력 화면). 예전 `startActivityForResult`/`onActivityResult`는 requestCode로 결과를 구분해야 했고 deprecated됨. 런처는 생성 시점(프로퍼티)에 등록해 두므로 화면이 회전으로 다시 만들어져도 결과를 놓치지 않음 |
+| ActivityResultContract의 역할 | `ActivityResultContracts.StartActivityForResult()` | Contract는 **"무엇을 넣으면(입력 타입) 무엇이 돌아오는지(출력 타입)"를 정한 규약**. `StartActivityForResult`는 입력 `Intent` → 출력 `ActivityResult(resultCode, data)`. 5단계의 `RequestPermission`은 입력 권한 이름(String) → 출력 허용 여부(Boolean). 같은 런처 구조에 Contract만 바꿔 화면 결과·권한 요청을 모두 처리 |
 | dp vs sp | 간격·크기 → dp, 글자 → sp | 둘 다 화면 밀도와 무관한 단위지만, sp는 사용자가 설정에서 키운 **글꼴 크기**까지 반영함. 글자를 dp로 쓰면 큰 글꼴 설정이 무시되어 접근성이 떨어지고, 간격을 sp로 쓰면 글꼴 설정에 따라 레이아웃이 깨짐 |
 | color selector vs drawable selector | 라디오 글자색 → `res/color/`, 카드 배경 → `res/drawable/` | color selector는 **색 하나**를 상태별로 고르고(textColor, tint 등 색 속성에 사용), drawable selector는 **그림(shape 등)**을 상태별로 고름(background 등). 카드는 모양·테두리까지 바뀌어야 해서 drawable |
