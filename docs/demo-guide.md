@@ -34,6 +34,7 @@
    - 리그마다 `*ROLE MODEL*` 표시 1명(상승폭 1위)
 3. 확인할 점: 스텝업 리그에서 '나'는 4위, 롤모델은 6위 채원(+23.0)이다. **순위 1위와 롤모델이 다를 수 있다**는 설계 의도를 보여 준다.
    [스크린샷: 01_logcat_standings.png]
+   (스크린샷 아래쪽의 `BOOT_COMPLETED received`, `swipe end: dx(rawX)=… dx(x)=0`, `ranking on DefaultDispatcher-worker-N`은 각각 5-4절·4-1절·3절에서 다루는 로그다.)
 
 > 날짜는 실행일 기준 최근 14일로 생성되므로 언제 실행해도 같은 순위가 나온다(고정 시드).
 
